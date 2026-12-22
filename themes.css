@@ -271,6 +271,9 @@
 :root[data-layout="blog"] {
   --pad: clamp(18px, 5vw, 32px);
   --page-width: 46rem;
+  /* Reserve the scrollbar gutter so short pages (the listing) and long pages
+     (an article) keep the same centered content width. */
+  scrollbar-gutter: stable;
 }
 
 :root[data-layout="blog"] body {

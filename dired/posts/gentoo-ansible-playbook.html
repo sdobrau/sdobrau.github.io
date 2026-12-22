@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="dired" data-layout="dired">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#141e1b" />
+    <title>Gentoo Ansible playbook — dired</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141e1b'/%3E%3Ctext x='16' y='16' text-anchor='middle' dominant-baseline='central' font-family='monospace' font-size='20' fill='%2368f3ca'%3ES%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../../pygments.css" />
+    <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="../../themes.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <main class="buffer">
+      <header class="site-header">
+        <div class="site-header-top">
+          <a class="site-title" href="../index.html">Serban Dobrau</a>
+          <nav class="site-nav" aria-label="Site">
+            <a href="https://github.com/sdobrau" rel="me">GitHub</a>
+            <span class="theme-picker" role="group" aria-label="Site theme">
+          <span class="theme-picker-label">Theme: </span>
+          <a href="gentoo-ansible-playbook.html" title="dired · kaolin" aria-current="true">dired</a> <a href="../../posts/gentoo-ansible-playbook.html" title="mono · light">mono</a>
+        </span>
+          </nav>
+        </div>
+        <p class="site-tagline">What I&#x27;m working on.</p>
+      </header>
+        <article class="post">
+          <a class="post-path" href="../index.html" title="Back to all posts"><span class="path-dired"><span class="arrow" aria-hidden="true">←</span>/home/sdobrau/blog/posts/gentoo-ansible-playbook.org</span><span class="path-blog"><span class="arrow" aria-hidden="true">←</span>All posts</span></a>
+          <div class="post-main">
+            <h1 class="post-title">Gentoo Ansible playbook</h1>
+            <div class="post-meta">
+              <time class="post-date" datetime="2026-05-11"><span class="date-dired">2026-05-11 16:54</span><span class="date-blog">May 11, 2026</span></time>
+              <span class="post-tags" aria-label="Tags"><span class="tag">#gentoo</span><span class="tag">#ansible</span><span class="tag">#linux</span></span>
+            </div>
+            <div class="post-body"><p><img src="../../images/gentoo-ansible.png" alt="Gentoo Ansible" /></p>
+<h1>Introduction</h1>
+<p>To ease operations when setting up Gentoo, I&#x27;ve written an <code>Ansible</code> playbook that installs and configures a Gentoo system, automating away around 30m-2h of a manual setup.</p>
+<p>The repository can be found <a href="https://github.com/sdobrau/gentoo-ansible" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<h1>Play/role structure</h1>
+<p>The play is subdivided into multiple roles, each for a specific stage:</p>
+<ol><li>Preparing the disks: This is where partitioning and filesystems are prepared.</li><li>Grabbing the stage file: This is to have a minimal Gentoo system functioning for the next steps</li><li>Installing the base system: Essential functionality is provided here.</li><li>Configuring and installing the kernel</li><li>Configuring the system: essential services such as <code>dhcpcd</code> and <code>NetworkManager</code></li><li>Installing more tools and configuring the bootloader</li><li>Configuring the bootloader</li><li>Finalising the install</li><li>Ensures all the correct <code>USE</code> flags and the <code>world</code> file is set to install all extra packages and set up services</li></ol>
+<p>It is expected to be a one-off operation to fire and forget after setting up SSH and networking. Afterwards only passwords for the root and main user need to be manually configured.</p>
+<h1>Consideration: Improve process with Packer and Jenkins</h1>
+<p>A webhook for this repo could be bound to a one-off script+Jenkins pipeline which, with the help of <code>Packer</code> launches a fresh VM build whenever any configuration state changes and is pushed to this repo. This way I have an up-to-date golden image after each push. See the repo at <a href="https://github.com/sdobrau/gentoo-packer" target="_blank" rel="noopener noreferrer">this link</a> for the <code>Packer</code> script.</p>
+<h1>Conclusion</h1>
+<p>I enjoyed learning Ansible and hope to use it more in the future. It definitely deserves its name of standard in configuration management.</p></div>
+          </div>
+        </article>
+      </main>
+      <div class="mode-line" aria-label="Mode line">
+        <span class="ml-flags">-UUU:----F1</span>
+        <span class="ml-buffer-wrap"><a class="ml-buffer" href="../index.html" title="Back to dired listing">gentoo-ansible-playbook.org</a></span>
+        <span class="ml-position">Top</span>
+        <span class="ml-mode">(Org)</span>
+        <span class="theme-picker" role="group" aria-label="Site theme">
+          <span class="theme-picker-label">Theme: </span>
+          <a href="gentoo-ansible-playbook.html" title="dired · kaolin" aria-current="true">dired</a> <a href="../../posts/gentoo-ansible-playbook.html" title="mono · light">mono</a>
+        </span>
+      </div>
+      <div class="echo-area is-hint" role="note">
+        <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
+      </div>
+    </div>
+  </body>
+</html>
