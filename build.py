@@ -52,7 +52,7 @@ SITE = {
     "group": "sdobrau",
     "totalLine": "  total used in directory 92 available 411G",
     # Shown only by the blog-layout (HR-friendly) themes.
-    "name": "Serban Dobrau",
+    "name": "Serban Dobrau's blog",
     "tagline": "What I'm working on.",
     "github": "https://github.com/sdobrau",
 }
@@ -845,7 +845,7 @@ def render_listing(posts: list[dict], theme_name: str = DEFAULT_THEME) -> str:
     echo = """      <div class="echo-area is-hint" role="note">
         <span class="hint"><span class="hint-desc">click a file to open its post</span></span>
       </div>"""
-    return f"""{page_head(f"dired: ~/blog/{SITE['dirName']}", asset_prefix, theme_name)}  <body>
+    return f"""{page_head(SITE["name"], asset_prefix, theme_name)}  <body>
     <div class="frame">
       <main class="buffer">
 {site_header(theme_name=theme_name, page_rel=page_rel)}        <section class="listing" aria-label="Dired listing of blog posts">
@@ -893,7 +893,7 @@ def render_post_page(post: dict, theme_name: str = DEFAULT_THEME) -> str:
     echo = """      <div class="echo-area is-hint" role="note">
         <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
       </div>"""
-    return f"""{page_head(f"{post['title']} — dired", asset_prefix, theme_name)}  <body>
+    return f"""{page_head(f"{post['title']} — {SITE['name']}", asset_prefix, theme_name)}  <body>
     <div class="frame">
       <main class="buffer">
 {site_header("../", theme_name, page_rel)}        <article class="post">
