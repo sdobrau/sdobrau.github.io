@@ -41,7 +41,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r index.html posts images fonts styles.css themes.css pygments.css _site/
-          for theme in mono; do
+          for theme in dired; do
             cp -r "$theme" _site/
           done
           touch _site/.nojekyll
