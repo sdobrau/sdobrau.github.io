@@ -687,6 +687,15 @@ def page_head(title: str, asset_prefix: str = "", theme_name: str = DEFAULT_THEM
     <meta name="theme-color" content="{theme["themeColor"]}" />
     <title>{escape(title)}</title>
     <link rel="icon" href="{FAVICON}" />
+    <link rel="preload" href="{asset_prefix}fonts/LiberationMono-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <script>
+      if (document.fonts && document.fonts.ready) {{
+        document.documentElement.classList.add("fonts-loading");
+        document.fonts.ready.then(function () {{
+          document.documentElement.classList.remove("fonts-loading");
+        }});
+      }}
+    </script>
     <link rel="stylesheet" href="{asset_prefix}pygments.css" />
     <link rel="stylesheet" href="{asset_prefix}styles.css" />
     <link rel="stylesheet" href="{asset_prefix}themes.css" />
