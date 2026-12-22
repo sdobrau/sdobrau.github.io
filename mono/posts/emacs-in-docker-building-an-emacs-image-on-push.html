@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="mono" data-layout="blog">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fbfbf8" />
+    <title>Emacs in Docker: Building an Emacs image on push — dired</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141e1b'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='20' fill='%2368f3ca'%3Ed%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../../pygments.css" />
+    <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="../../themes.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <main class="buffer">
+      <header class="site-header">
+        <div class="site-header-top">
+          <a class="site-title" href="../index.html">Serban Dobrau</a>
+          <nav class="site-nav" aria-label="Site">
+            <a href="https://github.com/sdobrau" rel="me">GitHub</a>
+            <span class="theme-picker" role="group" aria-label="Site theme">
+          <span class="theme-picker-label">Theme: </span>
+          <a href="../../posts/emacs-in-docker-building-an-emacs-image-on-push.html" title="dired · kaolin">dired</a> <a href="emacs-in-docker-building-an-emacs-image-on-push.html" title="mono · light" aria-current="true">mono</a>
+        </span>
+          </nav>
+        </div>
+        <p class="site-tagline">Linux sysadmin — notes on infrastructure, automation, and the command line.</p>
+      </header>
+        <article class="post">
+          <a class="post-path" href="../index.html" title="Back to all posts"><span class="path-dired"><span class="arrow" aria-hidden="true">←</span>/home/sdobrau/blog/posts/emacs-in-docker-building-an-emacs-image-on-push.org</span><span class="path-blog"><span class="arrow" aria-hidden="true">←</span>All posts</span></a>
+          <div class="post-main">
+            <h1 class="post-title">Emacs in Docker: Building an Emacs image on push</h1>
+            <div class="post-meta">
+              <time class="post-date" datetime="2026-06-01"><span class="date-dired">2026-06-01 22:53</span><span class="date-blog">June 1, 2026</span></time>
+              <span class="post-tags" aria-label="Tags"><span class="tag">#emacs</span><span class="tag">#docker</span><span class="tag">#devops</span></span>
+            </div>
+            <div class="post-body"><p><img src="../../images/emacs-docker.webp" alt="Emacs Docker" /></p>
+<h1>Introduction</h1>
+<p>I want to have my text editing environment easily portable across environments.</p>
+<p>In this situation Docker and GitHub Actions come to the rescue for easily turning an application into a shareable, portable image.</p>
+<p>The Emacs init code as well as its Dockerfile can be found <a href="https://github.com/sdobrau/.emacs.d" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<p>With that in mind I set out for the following:</p>
+<h2>Dockerfile</h2>
+<p>The <code>Dockerfile</code>:</p>
+<ul><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Fetches the necessary build dependencies</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Clones and builds Emacs with configuration flags</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Cleans up build dependencies once building is done</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Runs Emacs once with the pushed config and additional forms for setup.</li></ul>
+<div class="codehilite"><pre tabindex="0"><code>FROM debian:sid as builder
+
+# ... build ...
+
+RUN emacs --batch -l early-init.el -l init.el --eval "(progn (treesit-auto-install-all) (ghostel-download-module))"
+</code></pre></div>
+<h2>GitHub Action</h2>
+<p>The GitHub workflow:</p>
+<ul><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Fetches the init repository with the Dockerfile</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Uses it to build and push the resulting Emacs image to the Docker Hub registry.</li></ul>
+<div class="codehilite"><pre tabindex="0"><code>- name: Build and push
+  uses: docker/build-push-action@v7
+  with:
+    context: .
+    push: true
+    tags: ${{ secrets.DOCKER_USERNAME }}/emacs:latest
+</code></pre></div>
+<h1>End result</h1>
+<p>With this, whenever I update my Emacs configuration and do a push, I have a ready-baked, portable Emacs image to use anywhere Docker is available.</p>
+<h1>DevSecOps: Attestation, Provenance, and image signing</h1>
+<p>Furthermore, in compliance with DevSecOps best practices, I follow the following extra processes:</p>
+<h2>Image signing using &#x27;cosign&#x27;</h2>
+<p>I generate a key-pair specifically for signing my images, and sign my latest image with my Cosign private key:</p>
+<div class="codehilite"><pre tabindex="0"><code>cosign generate-key-pair
+cosign sign --yes serbandobrau/emacs:latest
+</code></pre></div>
+<p>Then other end-users can verify the signature using the Cosign public key <code>cosign.pub</code>:</p>
+<div class="codehilite"><pre tabindex="0"><code>cosign verify --key cosign.pub serbandobrau/emacs:latest
+</code></pre></div>
+<p>This way we ensure the integrity of the image.</p>
+<h2>Attestation: Extra rich metadata</h2>
+<p>Image attestation provides the image with detailed metadata that helps ensure quality control.</p>
+<p>It can be enabled by simply supplying <code>provenance: mode=max</code> to the <code>build-push-action</code>:</p>
+<div class="codehilite"><pre tabindex="0"><code>- name: Build and push
+  uses: docker/build-push-action@v7
+  with:
+    ...
+    provenance: mode=max
+    ...
+</code></pre></div>
+<p>The attestation metadata can then be checked via either <code>docker scout</code> or <code>regctl</code>. More details can be found <a href="https://docs.docker.com/dhi/how-to/verify/#verify-image-attestations" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<h2>SBOM: Scannable manifest of the image&#x27;s contents</h2>
+<p>SBOM metadata can be obtained in two ways:</p>
+<ul><li>Using <code>syft</code> to inspect the filesystem directly for packages</li><li>Using SBOM metadata attached to the image during Docker build.</li></ul>
+<p>Getting SBOM with <code>syft</code> is as easy as passing it an image:</p>
+<div class="codehilite"><pre tabindex="0"><code>$ syft nginx:latest
+ ✔ Loaded image                                                                nginx:latest
+ ✔ Parsed image                    sha256:7aaca76c508f7d121ff29cbe9dd071012486d00c21e17655eb
+ ✔ Cataloged contents              694fa3085e224b310dd07240e1d0969d3b94cb5d64d056f49fb3fcd04
+   ├── ✔ Packages                        [152 packages]
+   ├── ✔ Executables                     [831 executables]
+   ├── ✔ File metadata                   [3,226 locations]
+NAME                       VERSION                               TYPE
+apt                        3.0.3                                 deb
+base-files                 13.8+deb13u5                          deb
+base-passwd                3.6.7                                 deb
+bash                       5.2.37-2+b9                           deb
+bsdutils                   1:2.41-5                              deb
+...
+</code></pre></div>
+<p>Adding SBOM to the metadata directly can be done by just adding <code>sbom: true</code> to the GitHub Action:</p>
+<div class="codehilite"><pre tabindex="0"><code>- name: Build and push
+  uses: docker/build-push-action@v7
+  with:
+    ...
+    sbom: true
+    ...
+</code></pre></div>
+<p>This can then be pulled from the iamge fed to <code>trivy</code> for CVE scanning.</p>
+<p>Here is an example used against alpine:3.15:</p>
+<div class="codehilite"><pre tabindex="0"><code>$ trivy image --format spdx-json --output result.json IMAGE
+$ trivy sbom result.json
+Report Summary
+
+┌──────────────────────────────┬────────┬─────────────────┐
+│            Target            │  Type  │ Vulnerabilities │
+├──────────────────────────────┼────────┼─────────────────┤
+│ result.json (alpine 3.15.11) │ alpine │        0        │
+└──────────────────────────────┴────────┴─────────────────┘
+</code></pre></div>
+<p>More details about SBOM can be found <a href="https://docs.docker.com/build/ci/github-actions/attestations/" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<h1>Conclusion</h1>
+<p>Docker is the ideal platform for bundling applications with their dependencies in an easy-to-share format. I hope with this post that I encourage more people to use Docker. I have also learned how to write a Dockerfile and Docker security best practices.</p></div>
+          </div>
+        </article>
+      </main>
+      <div class="mode-line" aria-label="Mode line">
+        <span class="ml-flags">-UUU:----F1</span>
+        <span class="ml-buffer-wrap"><a class="ml-buffer" href="../index.html" title="Back to dired listing">emacs-in-docker-building-an-emacs-image-on-push.org</a></span>
+        <span class="ml-position">Top</span>
+        <span class="ml-mode">(Org)</span>
+        <span class="theme-picker" role="group" aria-label="Site theme">
+          <span class="theme-picker-label">Theme: </span>
+          <a href="../../posts/emacs-in-docker-building-an-emacs-image-on-push.html" title="dired · kaolin">dired</a> <a href="emacs-in-docker-building-an-emacs-image-on-push.html" title="mono · light" aria-current="true">mono</a>
+        </span>
+      </div>
+      <div class="echo-area is-hint" role="note">
+        <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
+      </div>
+    </div>
+  </body>
+</html>
