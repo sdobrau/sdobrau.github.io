@@ -1,0 +1,669 @@
+#+title: Serban Dobrau's blog posts
+#+author: Serban Dobrau
+
+* Affine Cipher in Go :go:crypto:
+:PROPERTIES:
+:SLUG: affine-cipher-in-go
+:CREATED_DATE: [2026-05-10 Sun 18:13]
+:END:
+
+#+caption: Affine cipher
+images/affine-cipher.png
+
+** Introduction
+
+As part of the =Exercism= Go track I've written an implementation of the
+[[https://en.wikipedia.org/wiki/Affine_cipher][Affine cipher]].
+
+The installation and usage instructions can be found at my GitHub
+profile [[https://github.com/sdobrau/affinecipher][here]].
+
+Here is an example encrypt and decrypt. Note that the ciphertext is
+split in chunks of 5 for harder cryptanalysis:
+
+#+begin_src sh
+[affinecipher]$ go run main.go -a 3 -b 5 -s "Hello world" -e
+armmv tvemo
+[affinecipher]$ go run main.go -a 3 -b 5 -s "armmv tvemo" -d
+helloworld
+#+end_src
+
+** Theory
+
+*** Encryption
+The encryption function is:
+
+#+begin_src text
+E(x) = (ai + b) mod m
+#+end_src
+
+Where:
+
+- =i= is the letter's index from =0= to the length of the alphabet - 1.
+- =m= is the length of the alphabet. For the Latin alphabet =m= is =26=.
+- =a= and =b= are integers which make up the encryption key.
+
+Values =a= and =m= must be /coprime/ (or, /relatively prime/) for
+automatic decryption to succeed, i.e., they have number =1= as their
+only common factor (more information can be found in the
+[[https://en.wikipedia.org/wiki/Coprime_integers][Wikipedia article about coprime integers]]).
+
+Ciphertext is written out in groups of fixed length separated by space,
+the traditional group size being =5= letters. This is to make it harder
+to guess encrypted text based on word boundaries.
+
+--------------
+
+For mapping letters to value we use a =map= with its key a Go =rune= and
+its value an =int=:
+
+#+begin_src go
+// Mapping of letters to values.
+var letterMap = map[rune]int {
+	'a': 0,
+	'A': 0,
+	'b': 1,
+	'B': 1,
+	'c': 2,
+	'C': 2,
+	// and so on...
+}
+#+end_src
+
+The encode function does the following steps:
+
+- Checks if key =a= is coprime with =m=
+- Trims whitespace using =strings.ReplaceAll=
+- Trims punctuation using the =\p{P}= Unicode Regexp character class and
+  =ReplaceAll=
+- For each character using =range= , applies the formula
+  ~E(x) = (ai + b) mod m~
+
+#+begin_src go
+// Encode a string using the Affine cipher.
+func Encode(text string, a, b int) (string, error) {
+	if !IsCoprime(a, 26) {
+		return "", ErrNotCoprime
+	}
+	var cipherText strings.Builder
+	text = strings.ReplaceAll(text," ", "") // trim whitespace
+
+	// trim punctuation
+	pattern := "[\\p{P}]"
+	re := regexp.MustCompile(pattern)
+	text = re.ReplaceAllString(text, "")
+	
+	for _, char := range text {
+		_, isNotDigit := strconv.Atoi(string(char))
+		if isNotDigit != nil { //if letter
+			encValue := (a * letterMap[char] + b) % 26
+			cipherText.WriteString(string(codeMap[encValue]))
+		} else if isNotDigit == nil { // is digit, just append
+			cipherText.WriteString(string(char))
+		}		
+	}
+	
+	return SplitStringIntoFivedChunks(cipherText.String()), nil
+}
+#+end_src
+
+*** Decryption
+
+The decryption function is:
+
+#+begin_src text
+D(y) = (a^-1)(y - b) mod m
+#+end_src
+
+Where:
+
+- =y= is the numeric value of an encrypted letter, i.e., ~y = E(x)~
+- it is important to note that =a^-1= is the modular multiplicative
+  inverse (MMI) of =a mod m=
+- the modular multiplicative inverse only exists if =a= and =m= are
+  coprime.
+
+The MMI of =a= is =x= such that the remainder after dividing =ax= by =m=
+is =1=:
+
+#+begin_src text
+ax mod m = 1
+#+end_src
+
+More information regarding how to find a Modular Multiplicative Inverse
+and what it means can be found in the
+[[https://en.wikipedia.org/wiki/Modular_multiplicative_inverse][related Wikipedia article]].
+
+--------------
+
+The decode function:
+
+- Applies the decryption function using an opposite =code-to-letter=
+  map:
+
+#+begin_src go
+var codeMap = map[int]rune {
+        0: 'a',
+        1: 'b',
+        2: 'c',
+		// and so on...
+}
+#+end_src
+
+#+begin_src go
+// Decode a string using the Affine cipher.
+func Decode(text string, a, b int) (string, error) {
+	var plainText strings.Builder
+	if!IsCoprime(a, 26) {
+		return "", errors.New("A and 26 are not coprime.")
+	}
+	text = strings.ReplaceAll(text," ", "") // trim whitespace
+	
+	for _, char := range text {
+		// D(y) = (a^-1)(y - b) mod m
+		if unicode.IsDigit(char) {
+			plainText.WriteString(string(char))			
+		} else {
+			encryptedLetterValue := letterMap[char] // y 
+			// a^-1 = FindMMIOfA(a)
+			decValue := Mod26((FindMMIOfA(a) * (encryptedLetterValue - b)))
+			plainText.WriteString(string(codeMap[decValue]))
+		}
+	}	
+	return plainText.String(), nil
+}
+#+end_src
+
+*** Example of finding a Modular Multiplicative Inverse (MMI)
+
+Finding MMI for ~a = 15~:
+
+- ~(15 * x) mod 26 = 1~
+- ~(15 * 7) mod 26 = 1~, ie. ~105 mod 26 = 1~
+- =7= is the MMI of =15 mod 26=
+
+--------------
+
+Implemented in code:
+
+#+begin_src go
+func FindMMIOfA(a int) int {
+	i := 0
+	for {
+		if (a*i)%26 == 1 {
+			return i
+		} else {
+			i++
+		}
+	}
+}
+#+end_src
+
+** Conclusion
+
+Writing the Affine Cipher implementation in Go was a breeze, and I hope
+this post encourages more people to use Go for solving problems.
+
+* Chrome Extension: Phone flags :javascript:browser:
+:PROPERTIES:
+:SLUG: chrome-extension-phone-flags
+:CREATED_DATE: [2026-05-29 Fri 20:18]
+:END:
+
+#+caption: Country flags
+images/flags.jpg
+
+** Introduction
+
+To practice JavaScript and Chrome extension development, I made a little
+extension that displays the corresponding flag near each international
+phone number.
+
+The code can be found [[https://github.com/sdobrau/Phone-flags][here]].
+
+This is what it looks like:
+
+#+caption: Phone flags screenshot
+images/phone-flags-screenshot.png
+
+** Features
+
+- [X] All places covered in
+  [[https://en.wikipedia.org/wiki/List_of_telephone_country_codes][this Wikipedia link]].
+- [X] Works for various formats, such as with/without plus, hyphens,
+  spaces or leading 00.
+- [X] Flags for each state of the USA
+
+** Conclusion
+
+I enjoyed writing this extension as it has given me more confidence in
+working with data structures and writing regular expressions. I hope
+this extension offers increased quality of life to whoever needs it.
+
+* Review Anki from Emacs :emacs:anki:
+:PROPERTIES:
+:SLUG: emacs-anki
+:CREATED_DATE: [2026-11-08 Sun 21:47]
+:DRAFT: true
+:END:
+
+#+caption: Anki in Emacs
+images/emacs-anki.png
+
+** Introduction
+
+Review whenever you want with =emacs-anki-review-now=.
+
+Or have it popup in the echo-area or (when GUI) child frame each
+=emacs-anki-interval= minutes. For this =emacs-anki-mode= must be
+enabled.
+
+#+caption: Anki in Emacs
+images/emacs-anki-example.png
+
+* Emacs in Docker: Building an Emacs image on push :emacs:docker:devops:
+:PROPERTIES:
+:SLUG: emacs-in-docker-building-an-emacs-image-on-push
+:CREATED_DATE: [2026-06-01 Mon 22:53]
+:END:
+
+#+caption: Emacs Docker
+images/emacs-docker.webp
+
+** Introduction
+
+I want to have my text editing environment easily portable across
+environments.
+
+In this situation Docker and GitHub Actions come to the rescue for
+easily turning an application into a shareable, portable image.
+
+The Emacs init code as well as its Dockerfile can be found
+[[https://github.com/sdobrau/.emacs.d][here]].
+
+With that in mind I set out for the following:
+
+*** Dockerfile
+
+The =Dockerfile=:
+
+- [X] Fetches the necessary build dependencies
+- [X] Clones and builds Emacs with configuration flags
+- [X] Cleans up build dependencies once building is done
+- [X] Runs Emacs once with the pushed config and additional forms for
+  setup.
+
+#+begin_example
+FROM debian:sid as builder
+
+# ... build ...
+
+RUN emacs --batch -l early-init.el -l init.el --eval "(progn (treesit-auto-install-all) (ghostel-download-module))"
+#+end_example
+
+*** GitHub Action
+
+The GitHub workflow:
+
+- [X] Fetches the init repository with the Dockerfile
+- [X] Uses it to build and push the resulting Emacs image to the Docker
+  Hub registry.
+
+#+begin_example
+- name: Build and push
+  uses: docker/build-push-action@v7
+  with:
+    context: .
+    push: true
+    tags: ${{ secrets.DOCKER_USERNAME }}/emacs:latest
+#+end_example
+
+** End result
+
+With this, whenever I update my Emacs configuration and do a push, I
+have a ready-baked, portable Emacs image to use anywhere Docker is
+available.
+
+** DevSecOps: Attestation, Provenance, and image signing
+
+Furthermore, in compliance with DevSecOps best practices, I follow the
+following extra processes:
+
+*** Image signing using 'cosign'
+
+I generate a key-pair specifically for signing my images, and sign my
+latest image with my Cosign private key:
+
+#+begin_example
+cosign generate-key-pair
+cosign sign --yes serbandobrau/emacs:latest
+#+end_example
+
+Then other end-users can verify the signature using the Cosign public
+key =cosign.pub=:
+
+#+begin_example
+cosign verify --key cosign.pub serbandobrau/emacs:latest
+#+end_example
+
+This way we ensure the integrity of the image.
+
+*** Attestation: Extra rich metadata
+
+Image attestation provides the image with detailed metadata that helps
+ensure quality control.
+
+It can be enabled by simply supplying ~provenance: mode=max~ to the
+=build-push-action=:
+
+#+begin_example
+- name: Build and push
+  uses: docker/build-push-action@v7
+  with:
+    ...
+    provenance: mode=max
+    ...
+#+end_example
+
+The attestation metadata can then be checked via either =docker scout=
+or =regctl=. More details can be found
+[[https://docs.docker.com/dhi/how-to/verify/#verify-image-attestations][here]].
+
+*** SBOM: Scannable manifest of the image's contents
+
+SBOM metadata can be obtained in two ways:
+
+- Using =syft= to inspect the filesystem directly for packages
+- Using SBOM metadata attached to the image during Docker build.
+
+Getting SBOM with =syft= is as easy as passing it an image:
+
+#+begin_example
+$ syft nginx:latest
+ ✔ Loaded image                                                                nginx:latest
+ ✔ Parsed image                    sha256:7aaca76c508f7d121ff29cbe9dd071012486d00c21e17655eb
+ ✔ Cataloged contents              694fa3085e224b310dd07240e1d0969d3b94cb5d64d056f49fb3fcd04
+   ├── ✔ Packages                        [152 packages]
+   ├── ✔ Executables                     [831 executables]
+   ├── ✔ File metadata                   [3,226 locations]
+NAME                       VERSION                               TYPE
+apt                        3.0.3                                 deb
+base-files                 13.8+deb13u5                          deb
+base-passwd                3.6.7                                 deb
+bash                       5.2.37-2+b9                           deb
+bsdutils                   1:2.41-5                              deb
+...
+#+end_example
+
+Adding SBOM to the metadata directly can be done by just adding
+=sbom: true= to the GitHub Action:
+
+#+begin_example
+- name: Build and push
+  uses: docker/build-push-action@v7
+  with:
+    ...
+    sbom: true
+    ...
+#+end_example
+
+This can then be pulled from the iamge fed to =trivy= for CVE scanning.
+
+Here is an example used against alpine:3.15:
+
+#+begin_example
+$ trivy image --format spdx-json --output result.json IMAGE
+$ trivy sbom result.json
+Report Summary
+
+┌──────────────────────────────┬────────┬─────────────────┐
+│            Target            │  Type  │ Vulnerabilities │
+├──────────────────────────────┼────────┼─────────────────┤
+│ result.json (alpine 3.15.11) │ alpine │        0        │
+└──────────────────────────────┴────────┴─────────────────┘
+#+end_example
+
+More details about SBOM can be found
+[[https://docs.docker.com/build/ci/github-actions/attestations/][here]].
+
+** Conclusion
+
+Docker is the ideal platform for bundling applications with their
+dependencies in an easy-to-share format. I hope with this post that I
+encourage more people to use Docker. I have also learned how to write a
+Dockerfile and Docker security best practices.
+
+* Gentoo Ansible playbook :gentoo:ansible:linux:
+:PROPERTIES:
+:SLUG: gentoo-ansible-playbook
+:CREATED_DATE: [2026-05-11 Mon 16:54]
+:END:
+
+#+caption: Gentoo Ansible
+images/gentoo-ansible.png
+
+** Introduction
+
+To ease operations when setting up Gentoo, I've written an =Ansible=
+playbook that installs and configures a Gentoo system, automating away
+around 30m-2h of a manual setup.
+
+The repository can be found
+[[https://github.com/sdobrau/gentoo-ansible][here]].
+
+** Play/role structure
+
+The play is subdivided into multiple roles, each for a specific stage:
+
+1. Preparing the disks: This is where partitioning and filesystems are
+   prepared.
+2. Grabbing the stage file: This is to have a minimal Gentoo system
+   functioning for the next steps
+3. Installing the base system: Essential functionality is provided here.
+4. Configuring and installing the kernel
+5. Configuring the system: essential services such as =dhcpcd= and
+   =NetworkManager=
+6. Installing more tools and configuring the bootloader
+7. Configuring the bootloader
+8. Finalising the install
+9. Ensures all the correct =USE= flags and the =world= file is set to
+   install all extra packages and set up services
+
+It is expected to be a one-off operation to fire and forget after
+setting up SSH and networking. Afterwards only passwords for the root
+and main user need to be manually configured.
+
+** Consideration: Improve process with Packer and Jenkins
+
+A webhook for this repo could be bound to a one-off script+Jenkins
+pipeline which, with the help of =Packer= launches a fresh VM build
+whenever any configuration state changes and is pushed to this repo.
+This way I have an up-to-date golden image after each push. See the repo
+at [[https://github.com/sdobrau/gentoo-packer][this link]] for the
+=Packer= script.
+
+** Conclusion
+
+I enjoyed learning Ansible and hope to use it more in the future. It
+definitely deserves its name of standard in configuration management.
+
+* Goc: Git Cloner in Go :go:git:
+:PROPERTIES:
+:SLUG: goc-git-cloner-in-go
+:CREATED_DATE: [2026-05-12 Tue 19:59]
+:END:
+
+#+caption: Go concurrency
+images/go-concurrency.webp
+
+** Introduction
+
+In order to learn Go and practice its concurrency primitives I've set
+out to write a small Git cloner with concurrency support.
+
+Its features are:
+
+- [X] Clone users or groups, organisations' repositories
+- [X] Concurrency: as many as N concurrent pulls/clones
+- [X] If repository already present, pull
+- [X] Pull/clone processing statistics on finish of run
+- [X] Forges supported:
+  - [X] GitHub
+  - [X] GitLab (including instances)
+  - [X] Gitea (including instances)
+  - [X] Codeberg
+- [X] Tokens (taken from envvars =GITHUB|GITLAB|GITEA_TOKEN= or provided
+  per-user/organisation)
+- [X] YAML file for declaring what and how to clone (use with -F):
+  - [X] Ignore forks
+  - [X] Ignore with stars lower than a specific amount
+
+Example YAML file:
+
+#+begin_src yaml
+- forge: github
+  users:
+    - name: abo-abo
+	- name: sdobrau
+- forge: gitea
+  users:
+    - name: mayx
+#+end_src
+
+Details and code can be found at my repository
+[[https://github.com/sdobrau/goc#][here]].
+
+** Concurrency
+
+The concurrency is implemented using =sync.WaitGroup=s, =Goroutine=s,
+=Channel=s and a =Worker Pool=:
+
+A configurable amount of workers (-t flag) is spun up first, as workers
+need to poll the =0= size channel to avoid blocking:
+
+#+begin_src go
+var repositoryWithDirChan = make(chan RepositoryWithDir)
+	for i := 0; uint(i) < goroutines; i++ {
+		wg.Go(func() {cloneOrPullWorker(&wg, repositoryWithDirChan)})
+	}
+#+end_src
+
+Each =cloneOrPull= worker listens for repositories on the
+=repositoryWithDirChan= channel:
+
+#+begin_src go
+func cloneOrPullWorker(wg *sync.WaitGroup, repositoryWithDirChan <-chan RepositoryWithDir) {
+	for repo := range repositoryWithDirChan {
+		// processing...
+#+end_src
+
+When processing a fetched repository list, send repositories
+(=RepositoryWithDir= struct) to the channel
+
+#+begin_src go
+repositoryWithDirChan <- RepositoryWithDir{Repository: repository, Directory: repoDir}
+#+end_src
+
+Thus repositories are sent to workers as they are available. When all
+workers are occupied cloning or pulling the main loop is blocked until a
+worker is free, then a repository is sent as normal.
+
+** Conclusion
+
+Go is known for its friendly concurrency primitives. I hope that with
+this post I will convince more readers to give Go a try.
+
+See these posts for more information:
+
+[[https://dev.to/sophiedebenedetto/synchronizing-go-routines-with-channels-and-waitgroups-3ke2][Synchronizing Go Routines with Channels and WaitGroups]]
+
+[[https://golangbot.com/buffered-channels-worker-pools/][Buffered Channels and Worker Pools]]
+
+* A highly available web application, setup in AWS + Terraform :terraform:aws:devops:
+:PROPERTIES:
+:SLUG: terraform-aws-ha
+:CREATED_DATE: [2026-05-11 Mon 17:23]
+:END:
+
+#+caption: Terraform + AWS
+images/terraform-aws.png
+
+** Introduction
+
+To practice Terraform and working with AWS, I've set out to architect a
+HA infrastructure for a sample web app, using
+[[https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html][ALB]],
+[[https://aws.amazon.com/cloudfront/][CloudFront]] and
+[[https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html][Auto Scaling Groups]].
+
+It could potentially evolve into a larger playground with other ideas
+that would require Amazon Lambda, API Gateway etc. For the moment the
+focus is VPC setup, IAM policies, ALBs, ASGs and CloudFront.
+
+The repository can be found
+[[https://github.com/sdobrau/terraform-project][here]].
+
+The repository also provides a Jenkinsfile for running various tests on
+the output of =terraform plan= and a =Dockerfile= for spinning up the CI
+environment.
+
+** Features
+
+Here are the main features. Details can be found in the repo's README:
+
+- =ALB + Cloudfront setup=: A highly available =CloudFront= setup backed
+  with an =origin group= of 2 internal ALBs (using =VPC origins=), each
+  composed of:
+  - [X] An SG allowing only ingress from and egress to =CloudFront=
+  - [X] An =autoscaling group= and =target group=
+  - [X] Own =private subnets= for the ALBs and private instances,
+    =public subnets= for the NAT so instances can communicate with the
+    internet behind the NAT
+  - [X] Ingress/egress =SG= rules for the private instances to only
+    allow ingress traffic from the ALBs egress everywhere
+  - [X] =Autoscaling policy= on low/high CPU usage
+  - [X] 'Recurring/Scheduled policy' to spin down to 0 at =2AM= and
+    spinup at =6AM=
+  - [X] =Launch template= of an =Amazon Linux AMI= coupled with a simple
+    =httpd= hello web page as defined in the =user data= file
+  - [X] 7 =EBS= snapshots at 24-hour intervals using a
+    =DLM lifecycle policy=
+
+** Jenkins pipeline
+
+The Jenkinsfile provided passes the Terraform configuration through
+various tools:
+
+- [X] =Betterleaks= to check for committed secrets
+- [X] =ClamAV= for antivirus scanning
+- [X] =terraform validate= to validate the configs
+- [X] =terraform plan= to further check for any validation errors
+- [X] =tflint= to check for code smells, lack of best practices etc.
+- [X] =checkov= to check for misconfigurations, no implementation of
+  best practices etc.
+- [X] =trivy= for further security checks
+- [X] =Terratest= for testing that certain properties of the
+  infrastructure are correct
+
+** Dockerfile
+
+All the tools mentioned above are run from a Jenkins pipeline, into a
+bespoke =Docker= container based on =Alpine=, as specified in
+=build/Dockerfile=.
+
+#+begin_example
+docker {
+            image 'sdobrau/terraform-ci:2026_19_04'
+            label 'worker-docker'
+            registryUrl 'https://ghcr.io'
+            registryCredentialsId 'ghcr_credentials'
+            alwaysPull true
+        }
+#+end_example
+
+** Conclusion
+
+I learned a lot from this project, especially training a DevOps mindset,
+by aiming to improve the developer process via CI with Jenkins. I also
+have more confidence in how AWS works and how to write Terraform. There
+is still much to be learned in the future.

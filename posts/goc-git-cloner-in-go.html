@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="dired" data-layout="dired">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#141e1b" />
+    <title>Goc: Git Cloner in Go — dired</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141e1b'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='20' fill='%2368f3ca'%3Ed%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../pygments.css" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../themes.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <main class="buffer">
+      <header class="site-header">
+        <div class="site-header-top">
+          <a class="site-title" href="../index.html">Serban Dobrau</a>
+          <nav class="site-nav" aria-label="Site">
+            <a href="https://github.com/sdobrau" rel="me">GitHub</a>
+            <span class="theme-picker" role="group" aria-label="Site theme">
+          <span class="theme-picker-label">Theme: </span>
+          <a href="goc-git-cloner-in-go.html" title="dired · kaolin" aria-current="true">dired</a> <a href="../mono/posts/goc-git-cloner-in-go.html" title="mono · light">mono</a>
+        </span>
+          </nav>
+        </div>
+        <p class="site-tagline">Linux sysadmin — notes on infrastructure, automation, and the command line.</p>
+      </header>
+        <article class="post">
+          <a class="post-path" href="../index.html" title="Back to all posts"><span class="path-dired"><span class="arrow" aria-hidden="true">←</span>/home/sdobrau/blog/posts/goc-git-cloner-in-go.org</span><span class="path-blog"><span class="arrow" aria-hidden="true">←</span>All posts</span></a>
+          <div class="post-main">
+            <h1 class="post-title">Goc: Git Cloner in Go</h1>
+            <div class="post-meta">
+              <time class="post-date" datetime="2026-05-12"><span class="date-dired">2026-05-12 19:59</span><span class="date-blog">May 12, 2026</span></time>
+              <span class="post-tags" aria-label="Tags"><span class="tag">#go</span><span class="tag">#git</span></span>
+            </div>
+            <div class="post-body"><p><img src="../images/go-concurrency.webp" alt="Go concurrency" /></p>
+<h1>Introduction</h1>
+<p>In order to learn Go and practice its concurrency primitives I&#x27;ve set out to write a small Git cloner with concurrency support.</p>
+<p>Its features are:</p>
+<ul><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Clone users or groups, organisations&#x27; repositories</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Concurrency: as many as N concurrent pulls/clones</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> If repository already present, pull</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Pull/clone processing statistics on finish of run</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Forges supported:<ul><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> GitHub</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> GitLab (including instances)</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Gitea (including instances)</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Codeberg</li></ul></li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Tokens (taken from envvars <code>GITHUB|GITLAB|GITEA_TOKEN</code> or provided per-user/organisation)</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> YAML file for declaring what and how to clone (use with -F):<ul><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Ignore forks</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Ignore with stars lower than a specific amount</li></ul></li></ul>
+<p>Example YAML file:</p>
+<div class="codehilite"><div class="code-lang" aria-hidden="true">yaml</div><pre tabindex="0"><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">forge</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github</span>
+<span class="w">  </span><span class="nt">users</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">abo-abo</span>
+<span class="err">	</span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sdobrau</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">forge</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitea</span>
+<span class="w">  </span><span class="nt">users</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mayx</span>
+</code></pre></div>
+<p>Details and code can be found at my repository <a href="https://github.com/sdobrau/goc#" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<h1>Concurrency</h1>
+<p>The concurrency is implemented using <code>sync.WaitGroup</code>s, <code>Goroutine</code>s, <code>Channel</code>s and a <code>Worker Pool</code>:</p>
+<p>A configurable amount of workers (-t flag) is spun up first, as workers need to poll the <code>0</code> size channel to avoid blocking:</p>
+<div class="codehilite"><div class="code-lang" aria-hidden="true">go</div><pre tabindex="0"><code><span class="kd">var</span><span class="w"> </span><span class="nx">repositoryWithDirChan</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">make</span><span class="p">(</span><span class="kt">chan</span><span class="w"> </span><span class="nx">RepositoryWithDir</span><span class="p">)</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="kt">uint</span><span class="p">(</span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">goroutines</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="nx">wg</span><span class="p">.</span><span class="nx">Go</span><span class="p">(</span><span class="kd">func</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="nx">cloneOrPullWorker</span><span class="p">(</span><span class="o">&amp;</span><span class="nx">wg</span><span class="p">,</span><span class="w"> </span><span class="nx">repositoryWithDirChan</span><span class="p">)})</span>
+<span class="w">	</span><span class="p">}</span>
+</code></pre></div>
+<p>Each <code>cloneOrPull</code> worker listens for repositories on the <code>repositoryWithDirChan</code> channel:</p>
+<div class="codehilite"><div class="code-lang" aria-hidden="true">go</div><pre tabindex="0"><code><span class="kd">func</span><span class="w"> </span><span class="nx">cloneOrPullWorker</span><span class="p">(</span><span class="nx">wg</span><span class="w"> </span><span class="o">*</span><span class="nx">sync</span><span class="p">.</span><span class="nx">WaitGroup</span><span class="p">,</span><span class="w"> </span><span class="nx">repositoryWithDirChan</span><span class="w"> </span><span class="o">&lt;-</span><span class="kt">chan</span><span class="w"> </span><span class="nx">RepositoryWithDir</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">repo</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="nx">repositoryWithDirChan</span><span class="w"> </span><span class="p">{</span>
+<span class="w">		</span><span class="c1">// processing...</span>
+</code></pre></div>
+<p>When processing a fetched repository list, send repositories (<code>RepositoryWithDir</code> struct) to the channel</p>
+<div class="codehilite"><div class="code-lang" aria-hidden="true">go</div><pre tabindex="0"><code><span class="nx">repositoryWithDirChan</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nx">RepositoryWithDir</span><span class="p">{</span><span class="nx">Repository</span><span class="p">:</span><span class="w"> </span><span class="nx">repository</span><span class="p">,</span><span class="w"> </span><span class="nx">Directory</span><span class="p">:</span><span class="w"> </span><span class="nx">repoDir</span><span class="p">}</span>
+</code></pre></div>
+<p>Thus repositories are sent to workers as they are available. When all workers are occupied cloning or pulling the main loop is blocked until a worker is free, then a repository is sent as normal.</p>
+<h1>Conclusion</h1>
+<p>Go is known for its friendly concurrency primitives. I hope that with this post I will convince more readers to give Go a try.</p>
+<p>See these posts for more information:</p>
+<p><a href="https://dev.to/sophiedebenedetto/synchronizing-go-routines-with-channels-and-waitgroups-3ke2" target="_blank" rel="noopener noreferrer">Synchronizing Go Routines with Channels and WaitGroups</a></p>
+<p><a href="https://golangbot.com/buffered-channels-worker-pools/" target="_blank" rel="noopener noreferrer">Buffered Channels and Worker Pools</a></p></div>
+          </div>
+        </article>
+      </main>
+      <div class="mode-line" aria-label="Mode line">
+        <span class="ml-flags">-UUU:----F1</span>
+        <span class="ml-buffer-wrap"><a class="ml-buffer" href="../index.html" title="Back to dired listing">goc-git-cloner-in-go.org</a></span>
+        <span class="ml-position">Top</span>
+        <span class="ml-mode">(Org)</span>
+        <span class="theme-picker" role="group" aria-label="Site theme">
+          <span class="theme-picker-label">Theme: </span>
+          <a href="goc-git-cloner-in-go.html" title="dired · kaolin" aria-current="true">dired</a> <a href="../mono/posts/goc-git-cloner-in-go.html" title="mono · light">mono</a>
+        </span>
+      </div>
+      <div class="echo-area is-hint" role="note">
+        <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
+      </div>
+    </div>
+  </body>
+</html>

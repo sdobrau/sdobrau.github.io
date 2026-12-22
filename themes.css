@@ -1,0 +1,633 @@
+/* Alternate themes for myblog-dired.
+   Each theme is a palette (CSS custom properties) plus one of two layouts:
+     - "dired": the Emacs frame from styles.css (default; dired, phosphor)
+     - "blog":  a conventional blog index/post with site header and excerpts
+                (mono, paper, slate)
+   The active theme/layout are baked into <html data-theme data-layout> for
+   each generated theme copy of the site. */
+
+/* ====================================================================== */
+/* Palettes                                                               */
+/* ====================================================================== */
+
+/* phosphor — amber CRT terminal, Dired layout --------------------------- */
+:root[data-theme="phosphor"] {
+  color-scheme: dark;
+
+  --bg0: #070503;
+  --bg1: #0e0a06;
+  --bg2: #16110a;
+  --bg3: #20190f;
+  --bg4: #3a2d1b;
+
+  --fg0: #ffeccb;
+  --fg1: #f7e0b4;
+  --fg2: #edd09b;
+  --fg3: #e0bf85;
+  --fg4: #cbaa70;
+
+  --comment: #7a5f3a;
+  --comment-contrast: #9a7b4c;
+  --spring-green7: #a98a56;
+
+  --keyword: #e0a84f;
+  --builtin: #d8b072;
+  --header: #d8b072;
+  --hl: #ffd47a;
+
+  --aquamarine1: #e8b85c;
+  --prep: #e8b85c;
+  --num: #e8b85c;
+  --type: #e8b85c;
+
+  --teal3: #e6b45e;
+  --teal4: #f0c778;
+
+  --spring-green1: #c2c96a;
+  --spring-green3: #f5d596;
+  --spring-green8: #d8b072;
+
+  --orange1: #e8b85c;
+  --red1: #e2725b;
+  --vermilion4: #d99a4e;
+
+  --syn-bg: #16110a;
+  --syn-text: #edd09b;
+  --syn-strong: #ffeccb;
+  --syn-muted: #cbaa70;
+  --syn-comment: #9a7b4c;
+  --syn-keyword: #e8b85c;
+  --syn-const: #f0c778;
+  --syn-builtin: #d8b072;
+  --syn-string: #f5d596;
+  --syn-warning: #e8b85c;
+  --syn-error: #e2725b;
+  --syn-done: #c2c96a;
+  --syn-hll: #33281a;
+}
+
+/* mono — light technical blog, monospace, blog layout ------------------- */
+:root[data-theme="mono"] {
+  color-scheme: light;
+
+  --bg0: #ffffff;
+  --bg1: #fbfbf8;
+  --bg2: #f2f2ec;
+  --bg3: #e6e6de;
+  --bg4: #cfcfc5;
+
+  --fg0: #0f0f0d;
+  --fg1: #1a1a17;
+  --fg2: #262621;
+  --fg3: #2f2f29;
+  --fg4: #4c4c44;
+
+  --comment: #6f6f65;
+  --comment-contrast: #66665d;
+  --spring-green7: #62625a;
+
+  --keyword: #14665a;
+  --builtin: #2f5a52;
+  --header: #4c4c44;
+  --hl: #0b7a67;
+
+  --aquamarine1: #14665a;
+  --prep: #0d6457;
+  --num: #55554c;
+  --type: #14665a;
+
+  --teal3: #1c5e54;
+  --teal4: #11110f;
+
+  --spring-green1: #1f6b3a;
+  --spring-green3: #11110f;
+  --spring-green8: #4c4c44;
+
+  --orange1: #6f5a2a;
+  --red1: #a33a32;
+  --vermilion4: #4c4c44;
+
+  --syn-bg: #f2f2ec;
+  --syn-text: #262621;
+  --syn-strong: #0f0f0d;
+  --syn-muted: #4c4c44;
+  --syn-comment: #6a6a60;
+  --syn-keyword: #14665a;
+  --syn-const: #0e5566;
+  --syn-builtin: #2f5a52;
+  --syn-string: #1f6b3a;
+  --syn-warning: #6f5a2a;
+  --syn-error: #a33a32;
+  --syn-done: #1f6b3a;
+  --syn-hll: #e6e6de;
+}
+
+/* paper — warm editorial serif, blog layout ----------------------------- */
+:root[data-theme="paper"] {
+  color-scheme: light;
+
+  --bg0: #fffdf8;
+  --bg1: #faf6ee;
+  --bg2: #f2ece0;
+  --bg3: #e9e1d2;
+  --bg4: #d8cdb9;
+
+  --fg0: #171410;
+  --fg1: #201c17;
+  --fg2: #2a251f;
+  --fg3: #333029;
+  --fg4: #5d564b;
+
+  --comment: #837a6a;
+  --comment-contrast: #6d6557;
+  --spring-green7: #7a7263;
+
+  --keyword: #9a4a2f;
+  --builtin: #9a4a2f;
+  --header: #6d6557;
+  --hl: #b3572f;
+
+  --aquamarine1: #6d6557;
+  --prep: #8a3f26;
+  --num: #8a6a3a;
+  --type: #9a4a2f;
+
+  --teal3: #7d3c26;
+  --teal4: #1b1814;
+
+  --spring-green1: #3d6b3f;
+  --spring-green3: #1b1814;
+  --spring-green8: #6d6557;
+
+  --orange1: #8a5a2a;
+  --red1: #a33a32;
+  --vermilion4: #8a6a3a;
+
+  --syn-bg: #f2ece0;
+  --syn-text: #2a251f;
+  --syn-strong: #171410;
+  --syn-muted: #5d564b;
+  --syn-comment: #7d7464;
+  --syn-keyword: #8a3f26;
+  --syn-const: #1e5a66;
+  --syn-builtin: #6d6557;
+  --syn-string: #3d6b3f;
+  --syn-warning: #8a5a2a;
+  --syn-error: #a33a32;
+  --syn-done: #3d6b3f;
+  --syn-hll: #e9e1d2;
+
+  --font-body: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Book Antiqua", serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 600;
+  --strong-weight: 600;
+  --em-style: italic;
+}
+
+/* slate — clean modern sans, blog layout -------------------------------- */
+:root[data-theme="slate"] {
+  color-scheme: light;
+
+  --bg0: #ffffff;
+  --bg1: #ffffff;
+  --bg2: #f6f8fa;
+  --bg3: #eaeef2;
+  --bg4: #d0d7de;
+
+  --fg0: #0b1220;
+  --fg1: #111827;
+  --fg2: #1f2937;
+  --fg3: #374151;
+  --fg4: #4b5563;
+
+  --comment: #6b7280;
+  --comment-contrast: #57606a;
+  --spring-green7: #6b7280;
+
+  --keyword: #1d4ed8;
+  --builtin: #1d4ed8;
+  --header: #4b5563;
+  --hl: #1d4ed8;
+
+  --aquamarine1: #4b5563;
+  --prep: #2563eb;
+  --num: #4b5563;
+  --type: #1d4ed8;
+
+  --teal3: #1e40af;
+  --teal4: #0f172a;
+
+  --spring-green1: #15803d;
+  --spring-green3: #0f172a;
+  --spring-green8: #57606a;
+
+  --orange1: #6b7280;
+  --red1: #b91c1c;
+  --vermilion4: #4b5563;
+
+  --syn-bg: #f6f8fa;
+  --syn-text: #1f2937;
+  --syn-strong: #0b1220;
+  --syn-muted: #4b5563;
+  --syn-comment: #6b7280;
+  --syn-keyword: #1d4ed8;
+  --syn-const: #6d28d9;
+  --syn-builtin: #0e7490;
+  --syn-string: #15803d;
+  --syn-warning: #b45309;
+  --syn-error: #b91c1c;
+  --syn-done: #15803d;
+  --syn-hll: #eaeef2;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 600;
+  --strong-weight: 600;
+  --em-style: italic;
+}
+
+/* Per-theme page metrics (blog-layout themes) --------------------------- */
+:root[data-theme="mono"][data-layout="blog"] {
+  --font-size: 15.5px;
+  --page-width: 50rem;
+}
+
+:root[data-theme="paper"][data-layout="blog"] {
+  --font-size: 18px;
+  --page-width: 42rem;
+}
+
+:root[data-theme="slate"][data-layout="blog"] {
+  --font-size: 17px;
+  --page-width: 46rem;
+}
+
+/* ====================================================================== */
+/* Shared blog layout (used by mono, paper, slate)                        */
+/* ====================================================================== */
+
+:root[data-layout="blog"] {
+  --pad: clamp(18px, 5vw, 32px);
+  --page-width: 46rem;
+}
+
+:root[data-layout="blog"] body {
+  overflow: auto;
+  font-family: var(--font-body);
+}
+
+:root[data-layout="blog"] .frame {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+
+:root[data-layout="blog"] .buffer {
+  overflow: visible;
+}
+
+/* The Dired chrome belongs to the Dired layout only. */
+:root[data-layout="blog"] .mode-line,
+:root[data-layout="blog"] .echo-area,
+:root[data-layout="blog"] .dired-header,
+:root[data-layout="blog"] .dired-row.is-dir {
+  display: none;
+}
+
+/* Site header ----------------------------------------------------------- */
+
+:root[data-layout="blog"] .site-header {
+  display: block;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 2.4rem var(--pad) 1.2rem;
+}
+
+:root[data-layout="blog"] .site-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+:root[data-layout="blog"] .site-title {
+  color: var(--fg1);
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: var(--heading-weight);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+:root[data-layout="blog"] .site-title:hover {
+  color: var(--hl);
+}
+
+:root[data-layout="blog"] .site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+}
+
+:root[data-layout="blog"] .site-nav a {
+  color: var(--fg4);
+  text-decoration: none;
+}
+
+:root[data-layout="blog"] .site-nav a:hover {
+  color: var(--hl);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:root[data-layout="blog"] .site-nav .theme-picker {
+  margin-left: 0;
+  padding-left: 0;
+  gap: 0.55rem;
+}
+
+:root[data-layout="blog"] .site-nav .theme-picker a {
+  color: var(--fg4);
+  font-size: 0.82rem;
+}
+
+:root[data-layout="blog"] .site-nav .theme-picker a[aria-current="true"] {
+  color: var(--hl);
+}
+
+:root[data-layout="blog"] .site-tagline {
+  margin: 0.5rem 0 0;
+  color: var(--comment-contrast);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Post index ------------------------------------------------------------ */
+
+:root[data-layout="blog"] .listing {
+  width: auto;
+  min-width: 0;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 1.1rem var(--pad) 5rem;
+}
+
+:root[data-layout="blog"] .dired-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 1.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--bg4);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg3);
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+}
+
+:root[data-layout="blog"] .dired-row:hover,
+:root[data-layout="blog"] .dired-row.is-current,
+:root[data-layout="blog"] .dired-row.is-current:hover {
+  background: transparent;
+}
+
+:root[data-layout="blog"] .dired-row:focus-visible {
+  outline: 2px solid var(--hl);
+  outline-offset: 4px;
+}
+
+:root[data-layout="blog"] .dired-row .mark,
+:root[data-layout="blog"] .dired-row .perm,
+:root[data-layout="blog"] .dired-row .links,
+:root[data-layout="blog"] .dired-row .owner,
+:root[data-layout="blog"] .dired-row .group,
+:root[data-layout="blog"] .dired-row .size,
+:root[data-layout="blog"] .dired-row .date,
+:root[data-layout="blog"] .dired-row .name {
+  display: none;
+}
+
+:root[data-layout="blog"] .dired-row .row-title {
+  display: block;
+  color: var(--fg1);
+  font-family: var(--font-heading);
+  font-size: 1.32rem;
+  font-weight: var(--heading-weight);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+:root[data-layout="blog"] .dired-row:hover .row-title {
+  color: var(--hl);
+}
+
+:root[data-layout="blog"] .dired-row .row-date {
+  display: block;
+  color: var(--comment-contrast);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+:root[data-layout="blog"] .dired-row .row-excerpt {
+  display: block;
+  max-width: 62ch;
+  margin-top: 0.15rem;
+  color: var(--fg3);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+:root[data-layout="blog"] .dired-row .row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.4rem;
+  margin-top: 0.1rem;
+}
+
+:root[data-layout="blog"] .dired-row .row-tags .tag {
+  font-size: 0.68rem;
+}
+
+/* A post ---------------------------------------------------------------- */
+
+:root[data-layout="blog"] .post {
+  width: auto;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 1.6rem var(--pad) 5rem;
+}
+
+:root[data-layout="blog"] .post-path {
+  margin-bottom: 1.8rem;
+  color: var(--comment-contrast);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+:root[data-layout="blog"] .post-path .path-dired {
+  display: none;
+}
+
+:root[data-layout="blog"] .post-path .path-blog {
+  display: inline;
+}
+
+:root[data-layout="blog"] .post-path:hover {
+  color: var(--hl);
+  text-decoration: none;
+}
+
+:root[data-layout="blog"] .post-main {
+  max-width: 100%;
+}
+
+:root[data-layout="blog"] .post-title {
+  margin: 0 0 0.6rem;
+  color: var(--teal4);
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.35rem);
+  font-weight: var(--heading-weight);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+
+:root[data-layout="blog"] .post-meta {
+  margin-bottom: 2.2rem;
+  color: var(--comment-contrast);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+:root[data-layout="blog"] .post-date {
+  color: var(--comment-contrast);
+}
+
+:root[data-layout="blog"] .post-date .date-dired {
+  display: none;
+}
+
+:root[data-layout="blog"] .post-date .date-blog {
+  display: inline;
+}
+
+:root[data-layout="blog"] .post-body {
+  color: var(--fg3);
+  font-size: 1em;
+  line-height: 1.7;
+}
+
+:root[data-layout="blog"] .post-body p {
+  margin: 0 0 1.15em;
+}
+
+:root[data-layout="blog"] .post-body h1 {
+  margin: 2.1em 0 0.65em;
+  color: var(--spring-green3);
+  font-size: 1.35em;
+}
+
+:root[data-layout="blog"] .post-body h2 {
+  margin: 1.9em 0 0.55em;
+  color: var(--builtin);
+  font-size: 1.15em;
+}
+
+:root[data-layout="blog"] .post-body h3,
+:root[data-layout="blog"] .post-body h4,
+:root[data-layout="blog"] .post-body h5,
+:root[data-layout="blog"] .post-body h6 {
+  margin: 1.6em 0 0.4em;
+  color: var(--aquamarine1);
+  font-size: 1em;
+}
+
+:root[data-layout="blog"] .post-body img {
+  border-color: var(--bg4);
+  border-radius: 4px;
+  background: var(--bg2);
+}
+
+:root[data-layout="blog"] .post-body .codehilite {
+  border-color: var(--bg4);
+  border-radius: 4px;
+  background: var(--bg2);
+}
+
+:root[data-layout="blog"] .post-body code {
+  background: var(--bg2);
+  color: var(--fg1);
+}
+
+:root[data-layout="blog"] .post-body .codehilite code {
+  background: transparent;
+  color: inherit;
+}
+
+/* Small typesetting differences between the friendly themes -------------- */
+
+:root[data-layout="blog"] .dired-row .row-date,
+:root[data-layout="blog"] .post-meta,
+:root[data-layout="blog"] .post-body code,
+:root[data-layout="blog"] .post-body .codehilite pre {
+  font-family: var(--font-mono);
+}
+
+/* mono keeps the terminal feel in the blog layout too. */
+:root[data-theme="mono"][data-layout="blog"] .dired-row .row-date,
+:root[data-theme="mono"][data-layout="blog"] .post-meta {
+  text-transform: none;
+  font-size: 0.82rem;
+}
+
+:root[data-theme="mono"][data-layout="blog"] .post-meta {
+  font-family: var(--font-mono);
+}
+
+:root[data-theme="mono"][data-layout="blog"] .post-title {
+  font-size: clamp(1.5rem, 1.15rem + 1.2vw, 1.9rem);
+  letter-spacing: -0.02em;
+}
+
+:root[data-theme="paper"][data-layout="blog"] .post-body blockquote {
+  border-left-color: var(--bg4);
+  font-style: italic;
+}
+
+:root[data-theme="paper"][data-layout="blog"] .post-date,
+:root[data-theme="slate"][data-layout="blog"] .post-date {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="slate"][data-layout="blog"] .post-body .codehilite {
+  border-color: var(--bg3);
+}
+
+:root[data-theme="slate"][data-layout="blog"] .dired-row .row-excerpt {
+  max-width: 68ch;
+}
+
+/* Dired-layout theme tweak: the picker sits on the mode line. */
+:root[data-theme="phosphor"][data-layout="dired"] .theme-picker a {
+  color: var(--fg4);
+}

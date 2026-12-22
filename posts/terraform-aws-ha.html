@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="dired" data-layout="dired">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#141e1b" />
+    <title>A highly available web application, setup in AWS + Terraform — dired</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141e1b'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='20' fill='%2368f3ca'%3Ed%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../pygments.css" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../themes.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <main class="buffer">
+      <header class="site-header">
+        <div class="site-header-top">
+          <a class="site-title" href="../index.html">Serban Dobrau</a>
+          <nav class="site-nav" aria-label="Site">
+            <a href="https://github.com/sdobrau" rel="me">GitHub</a>
+            <span class="theme-picker" role="group" aria-label="Site theme">
+          <span class="theme-picker-label">Theme: </span>
+          <a href="terraform-aws-ha.html" title="dired · kaolin" aria-current="true">dired</a> <a href="../mono/posts/terraform-aws-ha.html" title="mono · light">mono</a>
+        </span>
+          </nav>
+        </div>
+        <p class="site-tagline">Linux sysadmin — notes on infrastructure, automation, and the command line.</p>
+      </header>
+        <article class="post">
+          <a class="post-path" href="../index.html" title="Back to all posts"><span class="path-dired"><span class="arrow" aria-hidden="true">←</span>/home/sdobrau/blog/posts/terraform-aws-ha.org</span><span class="path-blog"><span class="arrow" aria-hidden="true">←</span>All posts</span></a>
+          <div class="post-main">
+            <h1 class="post-title">A highly available web application, setup in AWS + Terraform</h1>
+            <div class="post-meta">
+              <time class="post-date" datetime="2026-05-11"><span class="date-dired">2026-05-11 17:23</span><span class="date-blog">May 11, 2026</span></time>
+              <span class="post-tags" aria-label="Tags"><span class="tag">#terraform</span><span class="tag">#aws</span><span class="tag">#devops</span></span>
+            </div>
+            <div class="post-body"><p><img src="../images/terraform-aws.png" alt="Terraform + AWS" /></p>
+<h1>Introduction</h1>
+<p>To practice Terraform and working with AWS, I&#x27;ve set out to architect a HA infrastructure for a sample web app, using <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html" target="_blank" rel="noopener noreferrer">ALB</a>, <a href="https://aws.amazon.com/cloudfront/" target="_blank" rel="noopener noreferrer">CloudFront</a> and <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html" target="_blank" rel="noopener noreferrer">Auto Scaling Groups</a>.</p>
+<p>It could potentially evolve into a larger playground with other ideas that would require Amazon Lambda, API Gateway etc. For the moment the focus is VPC setup, IAM policies, ALBs, ASGs and CloudFront.</p>
+<p>The repository can be found <a href="https://github.com/sdobrau/terraform-project" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<p>The repository also provides a Jenkinsfile for running various tests on the output of <code>terraform plan</code> and a <code>Dockerfile</code> for spinning up the CI environment.</p>
+<h1>Features</h1>
+<p>Here are the main features. Details can be found in the repo&#x27;s README:</p>
+<ul><li><code>ALB + Cloudfront setup</code>: A highly available <code>CloudFront</code> setup backed with an <code>origin group</code> of 2 internal ALBs (using <code>VPC origins</code>), each composed of:<ul><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> An SG allowing only ingress from and egress to <code>CloudFront</code></li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> An <code>autoscaling group</code> and <code>target group</code></li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Own <code>private subnets</code> for the ALBs and private instances, <code>public subnets</code> for the NAT so instances can communicate with the internet behind the NAT</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> Ingress/egress <code>SG</code> rules for the private instances to only allow ingress traffic from the ALBs egress everywhere</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>Autoscaling policy</code> on low/high CPU usage</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> &#x27;Recurring/Scheduled policy&#x27; to spin down to 0 at <code>2AM</code> and spinup at <code>6AM</code></li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>Launch template</code> of an <code>Amazon Linux AMI</code> coupled with a simple <code>httpd</code> hello web page as defined in the <code>user data</code> file</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> 7 <code>EBS</code> snapshots at 24-hour intervals using a <code>DLM lifecycle policy</code></li></ul></li></ul>
+<h1>Jenkins pipeline</h1>
+<p>The Jenkinsfile provided passes the Terraform configuration through various tools:</p>
+<ul><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>Betterleaks</code> to check for committed secrets</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>ClamAV</code> for antivirus scanning</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>terraform validate</code> to validate the configs</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>terraform plan</code> to further check for any validation errors</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>tflint</code> to check for code smells, lack of best practices etc.</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>checkov</code> to check for misconfigurations, no implementation of best practices etc.</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>trivy</code> for further security checks</li><li class="task-item is-done"><span class="task-box" aria-hidden="true"><span class="task-bracket">[</span><span class="task-mark">x</span><span class="task-bracket">]</span></span> <code>Terratest</code> for testing that certain properties of the infrastructure are correct</li></ul>
+<h1>Dockerfile</h1>
+<p>All the tools mentioned above are run from a Jenkins pipeline, into a bespoke <code>Docker</code> container based on <code>Alpine</code>, as specified in <code>build/Dockerfile</code>.</p>
+<div class="codehilite"><pre tabindex="0"><code>docker {
+            image 'sdobrau/terraform-ci:2026_19_04'
+            label 'worker-docker'
+            registryUrl 'https://ghcr.io'
+            registryCredentialsId 'ghcr_credentials'
+            alwaysPull true
+        }
+</code></pre></div>
+<h1>Conclusion</h1>
+<p>I learned a lot from this project, especially training a DevOps mindset, by aiming to improve the developer process via CI with Jenkins. I also have more confidence in how AWS works and how to write Terraform. There is still much to be learned in the future.</p></div>
+          </div>
+        </article>
+      </main>
+      <div class="mode-line" aria-label="Mode line">
+        <span class="ml-flags">-UUU:----F1</span>
+        <span class="ml-buffer-wrap"><a class="ml-buffer" href="../index.html" title="Back to dired listing">terraform-aws-ha.org</a></span>
+        <span class="ml-position">Top</span>
+        <span class="ml-mode">(Org)</span>
+        <span class="theme-picker" role="group" aria-label="Site theme">
+          <span class="theme-picker-label">Theme: </span>
+          <a href="terraform-aws-ha.html" title="dired · kaolin" aria-current="true">dired</a> <a href="../mono/posts/terraform-aws-ha.html" title="mono · light">mono</a>
+        </span>
+      </div>
+      <div class="echo-area is-hint" role="note">
+        <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
+      </div>
+    </div>
+  </body>
+</html>
