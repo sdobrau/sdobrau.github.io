@@ -53,7 +53,7 @@ SITE = {
     "totalLine": "  total used in directory 92 available 411G",
     # Shown only by the blog-layout (HR-friendly) themes.
     "name": "Serban Dobrau",
-    "tagline": "Linux sysadmin — notes on infrastructure, automation, and the command line.",
+    "tagline": "What I'm working on.",
     "github": "https://github.com/sdobrau",
 }
 
@@ -80,7 +80,7 @@ THEMES = [
         "colorScheme": "light",
     },
 ]
-DEFAULT_THEME = "dired"
+DEFAULT_THEME = "mono"
 
 # Dired's two dot entries. In a static site "." reloads the listing, while ".."
 # is only a visual nod to the parent directory (it isn't part of the preview).
@@ -106,7 +106,8 @@ DOT_ENTRIES = [
 FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
     "%3Crect width='32' height='32' rx='4' fill='%23141e1b'/%3E"
-    "%3Ctext x='5' y='23' font-family='monospace' font-size='20' fill='%2368f3ca'%3Ed%3C/text%3E"
+    "%3Ctext x='16' y='16' text-anchor='middle' dominant-baseline='central' "
+    "font-family='monospace' font-size='20' fill='%2368f3ca'%3ES%3C/text%3E"
     "%3C/svg%3E"
 )
 

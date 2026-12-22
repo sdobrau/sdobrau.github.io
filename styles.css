@@ -510,12 +510,14 @@ button {
 }
 
 .post-body code {
-  padding: 0.1em 0.36em;
+  padding: 0.05em 0.32em;
   border-radius: 2px;
   background: var(--bg2);
   color: var(--spring-green3);
   font-family: var(--font-mono);
-  font-size: 0.94em;
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
 }
 
 .post-body .codehilite {
