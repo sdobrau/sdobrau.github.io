@@ -8,7 +8,15 @@
   src: url("fonts/LiberationMono-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
+}
+
+html.fonts-loading {
+  background: var(--bg1);
+}
+
+html.fonts-loading body {
+  visibility: hidden;
 }
 
 :root {

@@ -4,8 +4,9 @@ A static "Dired as a blog" prototype, painted in `kaolin-mono-dark`, with
 switchable themes.
 
 The home page is a static Dired buffer. Each file links to a plain HTML post
-page compiled from the single Org file `posts.org`. There is
-no runtime build step and no JavaScript: the site is plain HTML and CSS.
+page compiled from the single Org file `posts.org`. There is no runtime build
+step; the site is plain HTML and CSS apart from a tiny inline script that keeps
+the page hidden until the bundled font has loaded.
 
 ## Look at it
 
