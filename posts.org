@@ -1,10 +1,30 @@
 #+title: Serban Dobrau's blog posts
 #+author: Serban Dobrau
 
+* =emacs-theme-everywhere=: opinionated Wayland program themer        :emacs:
+:PROPERTIES:
+:CREATED_DATE: [2026-12-28 Mon 21:00]
+:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
+:END:
+
+Themes Wayland programs according to the current Emacs theme.
+
+Right now it supports:
+
+- =sway=
+- =waybar=
+- =fuzzel=
+- =foot=
+- =fnott=    
+- =swayimg=
+- =wayshowkey=
+
+Find it [[https://github.com/sdobrau/emacs-theme-everywhere][here]].
+
 * Emacs Consult and project support for =ugrep=                       :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-28 Mon 17:11]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 18:27]
+:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
 :END:
 
 The =Consult= Emacs package uses =ripgrep= by default so I made a
@@ -239,7 +259,7 @@ this post encourages more people to use Go for solving problems.
 :PROPERTIES:
 :SLUG: chrome-extension-phone-flags
 :CREATED_DATE: [2026-05-29 Fri 20:18]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 18:27]
+:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
 :END:
 
 #+caption: Country flags
@@ -300,7 +320,7 @@ The repo can be found [[https://github.com/sdobrau/emacs-anki][here]].
 :PROPERTIES:
 :SLUG: emacs-in-docker-building-an-emacs-image-on-push
 :CREATED_DATE: [2026-06-01 Mon 22:53]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 18:27]
+:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
 :END:
 
 #+caption: Emacs Docker
@@ -473,7 +493,7 @@ Dockerfile and Docker security best practices.
 :PROPERTIES:
 :SLUG: gentoo-ansible-playbook
 :CREATED_DATE: [2026-05-11 Mon 16:54]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 18:27]
+:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
 :END:
 
 #+caption: Gentoo Ansible
@@ -528,7 +548,7 @@ definitely deserves its name of standard in configuration management.
 :PROPERTIES:
 :SLUG: goc-git-cloner-in-go
 :CREATED_DATE: [2026-05-12 Tue 19:59]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 18:27]
+:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
 :END:
 
 #+caption: Go concurrency
@@ -621,7 +641,7 @@ See these posts for more information:
 :PROPERTIES:
 :SLUG: terraform-aws-ha
 :CREATED_DATE: [2026-05-11 Mon 17:23]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 18:27]
+:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
 :END:
 
 #+caption: Terraform + AWS
