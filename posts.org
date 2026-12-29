@@ -1,10 +1,42 @@
 #+title: Serban Dobrau's blog posts
 #+author: Serban Dobrau
 
+* =selinux-mode=: Emacs major mode for SELinux :emacs:linux:security:
+:PROPERTIES:
+:CREATED_DATE: [2026-12-29 Tue 19:44]
+:LAST_MODIFIED_DATE: [2026-12-29 Tue 19:46]
+:END:
+
+SELinux is notoriously difficult and navigating between policy,
+interface, cil and macro files is cumbersome.
+
+For this I made a major mode which helps mainly in navigation and
+completion, helping make learn SELinux policies easier.
+
+Features:
+
+- Major mode for SELinux policy sources (~.te~, ~.if~, ~.spt~, ~.fc~, ~.cil~)
+  and refpolicy config/FLASK files, with refpolicy-aware indentation, imenu,
+  and font-lock for policy syntax, security contexts, CIL forms, and
+  constraint/MLS expressions.
+- Kind-prefixed completion (~t:init_t~, ~m:foo~, ~pc:net~, ~s:kernel~, ...)
+  with Consult narrowing for ~M-.~ and ~selinux-mode-find-definition~.
+- Eldoc, documentation popups, xref navigation (~M-.~, ~M-?~), and
+  ~selinux-mode-describe-symbol~ for interfaces, macros, types, users, roles,
+  booleans, classes, permissions, SIDs, policycaps, and module metadata.
+- Works without ~seinfo~ by extracting symbols from refpolicy sources,
+  including users, boolean defaults, SIDs, policycaps, CIL class/common
+  declarations, and ~typebounds~.
+- Persistent JSON-backed, schema-validated caches with async warming,
+  multi-instance-safe writes, cache inspection, and refresh commands.
+- Optional ~selinux-mode-download-refpolicy~ to clone and configure refpolicy.
+
+Repository is [[https://github.com/sdobrau/selinux-mode/][here]].
+
 * =emacs-theme-everywhere=: opinionated Wayland program themer        :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-28 Mon 21:00]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
+:LAST_MODIFIED_DATE: [2026-12-29 Tue 19:46]
 :END:
 
 Themes Wayland programs according to the current Emacs theme.
@@ -24,7 +56,7 @@ Find it [[https://github.com/sdobrau/emacs-theme-everywhere][here]].
 * Emacs Consult and project support for =ugrep=                       :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-28 Mon 17:11]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
+:LAST_MODIFIED_DATE: [2026-12-29 Tue 19:46]
 :END:
 
 The =Consult= Emacs package uses =ripgrep= by default so I made a
@@ -259,7 +291,7 @@ this post encourages more people to use Go for solving problems.
 :PROPERTIES:
 :SLUG: chrome-extension-phone-flags
 :CREATED_DATE: [2026-05-29 Fri 20:18]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
+:LAST_MODIFIED_DATE: [2026-12-29 Tue 19:46]
 :END:
 
 #+caption: Country flags
@@ -320,7 +352,7 @@ The repo can be found [[https://github.com/sdobrau/emacs-anki][here]].
 :PROPERTIES:
 :SLUG: emacs-in-docker-building-an-emacs-image-on-push
 :CREATED_DATE: [2026-06-01 Mon 22:53]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
+:LAST_MODIFIED_DATE: [2026-12-29 Tue 19:46]
 :END:
 
 #+caption: Emacs Docker
@@ -493,7 +525,7 @@ Dockerfile and Docker security best practices.
 :PROPERTIES:
 :SLUG: gentoo-ansible-playbook
 :CREATED_DATE: [2026-05-11 Mon 16:54]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
+:LAST_MODIFIED_DATE: [2026-12-29 Tue 19:46]
 :END:
 
 #+caption: Gentoo Ansible
@@ -548,7 +580,7 @@ definitely deserves its name of standard in configuration management.
 :PROPERTIES:
 :SLUG: goc-git-cloner-in-go
 :CREATED_DATE: [2026-05-12 Tue 19:59]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
+:LAST_MODIFIED_DATE: [2026-12-29 Tue 19:46]
 :END:
 
 #+caption: Go concurrency
@@ -641,7 +673,7 @@ See these posts for more information:
 :PROPERTIES:
 :SLUG: terraform-aws-ha
 :CREATED_DATE: [2026-05-11 Mon 17:23]
-:LAST_MODIFIED_DATE: [2026-12-28 Mon 21:27]
+:LAST_MODIFIED_DATE: [2026-12-29 Tue 19:46]
 :END:
 
 #+caption: Terraform + AWS
