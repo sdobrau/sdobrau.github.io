@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#fbfbf8" />
-    <title>Emacs Consult and project support for =ugrep= — Serban Dobrau&#x27;s blog</title>
+    <title>Emacs Consult and project support for ugrep — Serban Dobrau&#x27;s blog</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141e1b'/%3E%3Ctext x='16' y='16' text-anchor='middle' dominant-baseline='central' font-family='monospace' font-size='20' fill='%2368f3ca'%3ES%3C/text%3E%3C/svg%3E" />
     <link rel="preload" href="../fonts/LiberationMono-Regular.ttf" as="font" type="font/ttf" crossorigin />
     <script>
@@ -39,7 +39,7 @@
         <article class="post">
           <a class="post-path" href="../index.html" title="Back to all posts"><span class="path-dired"><span class="arrow" aria-hidden="true">←</span>/home/sdobrau/blog/posts/emacs-consult-and-project-support-for-ugrep.org</span><span class="path-blog"><span class="arrow" aria-hidden="true">←</span>All posts</span></a>
           <div class="post-main">
-            <h1 class="post-title">Emacs Consult and project support for =ugrep=</h1>
+            <h1 class="post-title">Emacs Consult and project support for ugrep</h1>
             <div class="post-meta">
               <time class="post-date" datetime="2026-12-28"><span class="date-dired">2026-12-28 17:11</span><span class="date-blog">December 28, 2026</span></time>
               <span class="meta-sep" aria-hidden="true">·</span>
@@ -48,7 +48,7 @@
             </div>
             <div class="post-body"><p>The <code>Consult</code> Emacs package uses <code>ripgrep</code> by default so I made a wrapper for the faster <code>ugrep</code>, found <a href="https://github.com/sdobrau/consult-ugrep" target="_blank" rel="noopener noreferrer">here</a>. Bound to <code>M-s U</code>.</p>
 <p>Here it is in action:</p>
-<p><img src="../images/ugrep.png" alt="consult-ugrep" /></p>
+<p><a class="post-image-link" href="../images/ugrep.png" title="View full size"><img src="../images/ugrep.png" alt="consult-ugrep" /></a></p>
 <p>I&#x27;ve also added project-aware <code>ugrep</code> with indexing via my <code>project-ugrep</code> package <a href="https://github.com/sdobrau/project-ugrep" target="_blank" rel="noopener noreferrer">here</a>.</p>
 <p>To make use of the index at project-level invoke <code>project-ugrep-index</code> with <code>C-x p i</code>.</p>
 <p>Project bindings:</p>
@@ -70,5 +70,40 @@
         <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
       </div>
     </div>
+    <dialog class="image-lightbox" id="image-lightbox" aria-label="Full-size image">
+      <button type="button" class="image-lightbox-close" aria-label="Close full-size image">&times;</button>
+      <img class="image-lightbox-img" alt="" />
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById("image-lightbox");
+        if (!dialog || typeof dialog.showModal !== "function") {
+          return;
+        }
+        var dialogImg = dialog.querySelector(".image-lightbox-img");
+        document.querySelectorAll(".post-body a.post-image-link").forEach(function (link) {
+          link.addEventListener("click", function (event) {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+              return;
+            }
+            var img = link.querySelector("img");
+            if (!img) {
+              return;
+            }
+            event.preventDefault();
+            dialogImg.src = link.getAttribute("href");
+            dialogImg.alt = img.getAttribute("alt") || "";
+            dialog.showModal();
+          });
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog ||
+              event.target.closest(".image-lightbox-close")) {
+            dialog.close();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

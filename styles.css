@@ -609,12 +609,101 @@ button {
   background: var(--bg2);
 }
 
-.post-body p:has(> img:only-child) {
+.post-body .post-image-link {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.45em auto;
+  color: inherit;
+  text-decoration: none;
+  cursor: zoom-in;
+}
+
+.post-body .post-image-link img {
+  margin: 0 auto;
+}
+
+.post-body .post-image-link:hover img,
+.post-body .post-image-link:focus-visible img {
+  border-color: var(--hl);
+}
+
+.post-body .post-image-link:focus-visible {
+  outline: 1px solid var(--hl);
+  outline-offset: 3px;
+}
+
+.post-body p:has(> img:only-child),
+.post-body p:has(> .post-image-link:only-child) {
   margin: 1.45em 0;
 }
 
-.post-body p:has(> img:only-child) img {
+.post-body p:has(> img:only-child) img,
+.post-body p:has(> .post-image-link:only-child) .post-image-link {
   margin: 0 auto;
+}
+
+/* Full-size image lightbox --------------------------------------------- */
+
+.image-lightbox {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(12px, 3vw, 28px);
+  border: 0;
+  background: transparent;
+  color: var(--fg3);
+  overflow: auto;
+}
+
+.image-lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.image-lightbox-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  border: 1px solid var(--bg4);
+  border-radius: 3px;
+  background: var(--bg2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.image-lightbox-close {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 1;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 1px solid var(--bg4);
+  border-radius: 50%;
+  background: var(--bg2);
+  color: var(--fg1);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.image-lightbox-close:hover,
+.image-lightbox-close:focus-visible {
+  border-color: var(--hl);
+  color: var(--hl);
+  outline: none;
 }
 
 /* Theme picker --------------------------------------------------------- */

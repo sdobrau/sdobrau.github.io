@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#141e1b" />
-    <title>=selinux-mode=: Emacs major mode for SELinux — Serban Dobrau&#x27;s blog</title>
+    <title>selinux-mode: Emacs major mode for SELinux — Serban Dobrau&#x27;s blog</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23141e1b'/%3E%3Ctext x='16' y='16' text-anchor='middle' dominant-baseline='central' font-family='monospace' font-size='20' fill='%2368f3ca'%3ES%3C/text%3E%3C/svg%3E" />
     <link rel="preload" href="../../fonts/LiberationMono-Regular.ttf" as="font" type="font/ttf" crossorigin />
     <script>
@@ -39,7 +39,7 @@
         <article class="post">
           <a class="post-path" href="../index.html" title="Back to all posts"><span class="path-dired"><span class="arrow" aria-hidden="true">←</span>/home/sdobrau/blog/posts/selinux-mode-emacs-major-mode-for-selinux.org</span><span class="path-blog"><span class="arrow" aria-hidden="true">←</span>All posts</span></a>
           <div class="post-main">
-            <h1 class="post-title">=selinux-mode=: Emacs major mode for SELinux</h1>
+            <h1 class="post-title">selinux-mode: Emacs major mode for SELinux</h1>
             <div class="post-meta">
               <time class="post-date" datetime="2026-12-29"><span class="date-dired">2026-12-29 19:44</span><span class="date-blog">December 29, 2026</span></time>
               <span class="meta-sep" aria-hidden="true">·</span>
@@ -68,5 +68,40 @@
         <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
       </div>
     </div>
+    <dialog class="image-lightbox" id="image-lightbox" aria-label="Full-size image">
+      <button type="button" class="image-lightbox-close" aria-label="Close full-size image">&times;</button>
+      <img class="image-lightbox-img" alt="" />
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById("image-lightbox");
+        if (!dialog || typeof dialog.showModal !== "function") {
+          return;
+        }
+        var dialogImg = dialog.querySelector(".image-lightbox-img");
+        document.querySelectorAll(".post-body a.post-image-link").forEach(function (link) {
+          link.addEventListener("click", function (event) {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+              return;
+            }
+            var img = link.querySelector("img");
+            if (!img) {
+              return;
+            }
+            event.preventDefault();
+            dialogImg.src = link.getAttribute("href");
+            dialogImg.alt = img.getAttribute("alt") || "";
+            dialog.showModal();
+          });
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog ||
+              event.target.closest(".image-lightbox-close")) {
+            dialog.close();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

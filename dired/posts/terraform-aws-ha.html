@@ -46,7 +46,7 @@
               <span class="post-updated">updated <time datetime="2026-12-30">December 30, 2026</time></span>
               <span class="post-tags" aria-label="Tags"><span class="tag">#terraform</span><span class="tag">#aws</span><span class="tag">#devops</span></span>
             </div>
-            <div class="post-body"><p><img src="../../images/terraform-aws.png" alt="Terraform + AWS" /></p>
+            <div class="post-body"><p><a class="post-image-link" href="../../images/terraform-aws.png" title="View full size"><img src="../../images/terraform-aws.png" alt="Terraform + AWS" /></a></p>
 <h1>Introduction</h1>
 <p>To practice Terraform and working with AWS, I&#x27;ve set out to architect a HA infrastructure for a sample web app, using <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html" target="_blank" rel="noopener noreferrer">ALB</a>, <a href="https://aws.amazon.com/cloudfront/" target="_blank" rel="noopener noreferrer">CloudFront</a> and <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html" target="_blank" rel="noopener noreferrer">Auto Scaling Groups</a>.</p>
 <p>It could potentially evolve into a larger playground with other ideas that would require Amazon Lambda, API Gateway etc. For the moment the focus is VPC setup, IAM policies, ALBs, ASGs and CloudFront.</p>
@@ -87,5 +87,40 @@
         <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
       </div>
     </div>
+    <dialog class="image-lightbox" id="image-lightbox" aria-label="Full-size image">
+      <button type="button" class="image-lightbox-close" aria-label="Close full-size image">&times;</button>
+      <img class="image-lightbox-img" alt="" />
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById("image-lightbox");
+        if (!dialog || typeof dialog.showModal !== "function") {
+          return;
+        }
+        var dialogImg = dialog.querySelector(".image-lightbox-img");
+        document.querySelectorAll(".post-body a.post-image-link").forEach(function (link) {
+          link.addEventListener("click", function (event) {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+              return;
+            }
+            var img = link.querySelector("img");
+            if (!img) {
+              return;
+            }
+            event.preventDefault();
+            dialogImg.src = link.getAttribute("href");
+            dialogImg.alt = img.getAttribute("alt") || "";
+            dialog.showModal();
+          });
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog ||
+              event.target.closest(".image-lightbox-close")) {
+            dialog.close();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

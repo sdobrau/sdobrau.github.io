@@ -278,6 +278,15 @@ def image_src(target: str) -> str:
     return f"../images/{Path(target).name}"
 
 
+def image_html(target: str, alt: str) -> str:
+    """Return clickable image HTML that opens a full-size preview."""
+    src = escape(image_src(target))
+    return (
+        f'<a class="post-image-link" href="{src}" title="View full size">'
+        f'<img src="{src}" alt="{escape(alt)}" /></a>'
+    )
+
+
 def org_inline(text: str) -> str:
     """Convert the inline Org markup used in posts to HTML."""
     tokens: list[str] = []
@@ -293,7 +302,7 @@ def org_inline(text: str) -> str:
             target = target[5:]
         if is_image_target(target):
             alt = desc or Path(target).name
-            return stash(f'<img src="{escape(image_src(target))}" alt="{escape(alt)}" />')
+            return stash(image_html(target, alt))
         label = desc or target
         if re.match(r"https?://", target):
             return stash(
@@ -479,14 +488,14 @@ def org_to_html(body: str) -> str:
             flush_para()
             target = link_line.group(1).strip()
             alt = (link_line.group(2) or caption or Path(target).name).strip()
-            out.append(f'<p><img src="{escape(image_src(target))}" alt="{escape(alt)}" /></p>')
+            out.append(f'<p>{image_html(target, alt)}</p>')
             caption = None
             i += 1
             continue
         if ORG_PLAIN_IMAGE_RE.match(stripped) and is_image_target(stripped):
             flush_para()
             alt = (caption or Path(stripped).name).strip()
-            out.append(f'<p><img src="{escape(image_src(stripped))}" alt="{escape(alt)}" /></p>')
+            out.append(f'<p>{image_html(stripped, alt)}</p>')
             caption = None
             i += 1
             continue
@@ -873,11 +882,53 @@ def render_listing(posts: list[dict], theme_name: str = DEFAULT_THEME) -> str:
 """
 
 
+def image_lightbox() -> str:
+    """Return the full-size image dialog and its click handler."""
+    return """    <dialog class="image-lightbox" id="image-lightbox" aria-label="Full-size image">
+      <button type="button" class="image-lightbox-close" aria-label="Close full-size image">&times;</button>
+      <img class="image-lightbox-img" alt="" />
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById("image-lightbox");
+        if (!dialog || typeof dialog.showModal !== "function") {
+          return;
+        }
+        var dialogImg = dialog.querySelector(".image-lightbox-img");
+        document.querySelectorAll(".post-body a.post-image-link").forEach(function (link) {
+          link.addEventListener("click", function (event) {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+              return;
+            }
+            var img = link.querySelector("img");
+            if (!img) {
+              return;
+            }
+            event.preventDefault();
+            dialogImg.src = link.getAttribute("href");
+            dialogImg.alt = img.getAttribute("alt") || "";
+            dialog.showModal();
+          });
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog ||
+              event.target.closest(".image-lightbox-close")) {
+            dialog.close();
+          }
+        });
+      })();
+    </script>
+"""
+
+
 def render_post_page(post: dict, theme_name: str = DEFAULT_THEME) -> str:
     page_rel = f"posts/{post['slug']}.html"
     asset_prefix = "../" * (theme_root(theme_name) + page_rel).count("/")
     post_html = post["html"].replace(
         'src="../images/', f'src="{asset_prefix}images/'
+    ).replace(
+        'href="../images/', f'href="{asset_prefix}images/'
     )
     draft = (
         '\n              <span class="meta-sep" aria-hidden="true">·</span>'
@@ -919,7 +970,7 @@ def render_post_page(post: dict, theme_name: str = DEFAULT_THEME) -> str:
       </main>
 {mode_line(post["file"], "Top", "(Org)", buffer_href="../index.html", theme_name=theme_name, page_rel=page_rel)}{echo}
     </div>
-  </body>
+{image_lightbox()}  </body>
 </html>
 """
 

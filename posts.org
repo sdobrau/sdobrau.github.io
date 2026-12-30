@@ -1,14 +1,14 @@
 #+title: Serban Dobrau's blog posts
 #+author: Serban Dobrau
 
-* =emacs-hmm=: Simple mindmap explorer and editor for Emacs :emacs:
+* emacs-hmm: Simple mindmap explorer and editor for Emacs             :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-30 Wed 11:19]
-:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:56]
 :END:
 
 Based on [[https://github.com/nadrad/h-m-m][h-m-m]], this is a simple mindmap explorer and editor with both vi
-and Emacs-like style keybindings.
+and Emacs-like keybindings.
 
 #+caption: emacs-hmm
 [[images/hmm.png]]
@@ -66,10 +66,10 @@ Once done, on C-x C-s ~after-save-hook~ is run which:
 5. Push using =gh=
 6. Setup in Github Pages with the help of a GitHub workflow.
 
-* =selinux-mode=: Emacs major mode for SELinux :emacs:linux:security:
+* selinux-mode: Emacs major mode for SELinux           :emacs:linux:security:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-29 Tue 19:44]
-:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:55]
 :END:
 
 SELinux is notoriously difficult and navigating between policy,
@@ -98,10 +98,10 @@ Features:
 
 Repository is [[https://github.com/sdobrau/selinux-mode/][here]].
 
-* =emacs-theme-everywhere=: opinionated Wayland program themer        :emacs:
+* emacs-theme-everywhere: opinionated Wayland program themer          :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-28 Mon 21:00]
-:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:55]
 :END:
 
 Themes Wayland programs according to the current Emacs theme.
@@ -118,10 +118,10 @@ Right now it supports:
 
 Find it [[https://github.com/sdobrau/emacs-theme-everywhere][here]].
 
-* Emacs Consult and project support for =ugrep=                       :emacs:
+* Emacs Consult and project support for ugrep                         :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-28 Mon 17:11]
-:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:55]
 :END:
 
 The =Consult= Emacs package uses =ripgrep= by default so I made a

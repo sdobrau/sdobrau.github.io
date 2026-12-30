@@ -46,7 +46,7 @@
               <span class="post-updated">updated <time datetime="2026-12-30">December 30, 2026</time></span>
               <span class="post-tags" aria-label="Tags"><span class="tag">#emacs</span><span class="tag">#docker</span><span class="tag">#devops</span></span>
             </div>
-            <div class="post-body"><p><img src="../images/emacs-docker.webp" alt="Emacs Docker" /></p>
+            <div class="post-body"><p><a class="post-image-link" href="../images/emacs-docker.webp" title="View full size"><img src="../images/emacs-docker.webp" alt="Emacs Docker" /></a></p>
 <h1>Introduction</h1>
 <p>I want to have my text editing environment easily portable across environments.</p>
 <p>In this situation Docker and GitHub Actions come to the rescue for easily turning an application into a shareable, portable image.</p>
@@ -154,5 +154,40 @@ Report Summary
         <a class="hint hint-link" href="../index.html"><span class="hint-key">←</span><span class="hint-desc">back to dired</span></a>
       </div>
     </div>
+    <dialog class="image-lightbox" id="image-lightbox" aria-label="Full-size image">
+      <button type="button" class="image-lightbox-close" aria-label="Close full-size image">&times;</button>
+      <img class="image-lightbox-img" alt="" />
+    </dialog>
+    <script>
+      (function () {
+        var dialog = document.getElementById("image-lightbox");
+        if (!dialog || typeof dialog.showModal !== "function") {
+          return;
+        }
+        var dialogImg = dialog.querySelector(".image-lightbox-img");
+        document.querySelectorAll(".post-body a.post-image-link").forEach(function (link) {
+          link.addEventListener("click", function (event) {
+            if (event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+              return;
+            }
+            var img = link.querySelector("img");
+            if (!img) {
+              return;
+            }
+            event.preventDefault();
+            dialogImg.src = link.getAttribute("href");
+            dialogImg.alt = img.getAttribute("alt") || "";
+            dialog.showModal();
+          });
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog ||
+              event.target.closest(".image-lightbox-close")) {
+            dialog.close();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
