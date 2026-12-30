@@ -63,8 +63,7 @@ completion, helping make learn SELinux policies easier.
 [...]
 </code></pre></div>
 <p>Once done, on C-x C-s <code>after-save-hook</code> is run which:</p>
-<ol><li>Sets <code>CREATED_DATE</code> on top-level headings that do not have one.</li><li>Sets <code>LAST_MODIFIED_DATE</code> to the current time on headings that already have <code>CREATED_DATE</code>, but only when that post&#x27;s content changed since the last save.</li><li>Rebuilds the site with <code>python3 build.py</code>.</li><li>If the save added a new top-level heading, stages and commits the result as <code>New blog-post: TITLE</code>, where <code>TITLE</code> is the top-level heading with the newest <code>CREATED_DATE</code>. Saves without a new heading rebuild the site but do not commit.</li></ol>
-<p>All that&#x27;s left is to push, then it&#x27;s setup in Github Pages with the help of a GitHub workflow.</p></div>
+<ol><li>Sets <code>CREATED_DATE</code> on top-level headings that do not have one.</li><li>Sets <code>LAST_MODIFIED_DATE</code> to the current time on headings that already have <code>CREATED_DATE</code>, but only when that post&#x27;s content changed since the last save.</li><li>Rebuilds the site with <code>python3 build.py</code>.</li><li>If the save added a new top-level heading, stages and commits the result as <code>New blog-post: TITLE</code>, where <code>TITLE</code> is the top-level heading with the newest <code>CREATED_DATE</code>. Saves without a new heading rebuild the site but do not commit.</li><li>Push using <code>gh</code></li><li>Setup in Github Pages with the help of a GitHub workflow.</li></ol></div>
           </div>
         </article>
       </main>

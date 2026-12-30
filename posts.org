@@ -27,7 +27,7 @@ The repo is [[https://github.com/sdobrau/emacs-hmm][here]]. More features will b
 * Simple Org-mode blog setup                                          :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-29 Tue 19:55]
-:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 12:02]
 :END:
 
 Writing blog posts should be effortless to encourage writing.
@@ -63,9 +63,8 @@ Once done, on C-x C-s ~after-save-hook~ is run which:
    ~New blog-post: TITLE~, where ~TITLE~ is the top-level heading with the
    newest ~CREATED_DATE~. Saves without a new heading rebuild the site but do
    not commit.
-
-All that's left is to push, then it's setup in Github Pages with
-the help of a GitHub workflow.
+5. Push using =gh=
+6. Setup in Github Pages with the help of a GitHub workflow.
 
 * =selinux-mode=: Emacs major mode for SELinux :emacs:linux:security:
 :PROPERTIES:
