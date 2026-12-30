@@ -1,10 +1,33 @@
 #+title: Serban Dobrau's blog posts
 #+author: Serban Dobrau
 
+* =emacs-hmm=: Simple mindmap explorer and editor for Emacs :emacs:
+:PROPERTIES:
+:CREATED_DATE: [2026-12-30 Wed 11:19]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
+:END:
+
+Based on [[https://github.com/nadrad/h-m-m][h-m-m]], this is a simple mindmap explorer and editor with both vi
+and Emacs-like style keybindings.
+
+#+caption: emacs-hmm
+[[images/hmm.png]]
+
+Features:
+
+- Foldable horizontal tree view for Org and Markdown heading outlines.
+- Vim-like navigation, path/tag search, bookmarks, and navigation history.
+- Focus, narrow, freeform, and link-graph views.
+- Edit nodes, details, tags, bookmarks, links, and TODO/DONE states from the view.
+- Paste bulleted or numbered lists as nested nodes.
+- Inline details and code blocks.
+
+The repo is [[https://github.com/sdobrau/emacs-hmm][here]]. More features will be added in the near future.
+
 * Simple Org-mode blog setup                                          :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-29 Tue 19:55]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 Writing blog posts should be effortless to encourage writing.
@@ -15,10 +38,10 @@ My posts are all stored in a single =org= file, with each heading
 belonging to a post. That post can be tagged same as Org-mode headings.
 
 #+begin_src org
-* =selinux-mode=: Emacs major mode for SELinux :emacs:linux:security:
+,* =selinux-mode=: Emacs major mode for SELinux         :emacs:linux:security:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-29 Tue 19:44]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:41]
 :END:
 
 SELinux is notoriously difficult and navigating between policy,
@@ -33,10 +56,13 @@ Once done, on C-x C-s ~after-save-hook~ is run which:
 
 1. Sets ~CREATED_DATE~ on top-level headings that do not have one.
 2. Sets ~LAST_MODIFIED_DATE~ to the current time on headings that already have
-   ~CREATED_DATE~.
+   ~CREATED_DATE~, but only when that post's content changed since the last
+   save.
 3. Rebuilds the site with ~python3 build.py~.
-4. Stages and commits the result as ~New blog-post: TITLE~, where ~TITLE~ is the
-   top-level heading with the newest ~CREATED_DATE~.
+4. If the save added a new top-level heading, stages and commits the result as
+   ~New blog-post: TITLE~, where ~TITLE~ is the top-level heading with the
+   newest ~CREATED_DATE~. Saves without a new heading rebuild the site but do
+   not commit.
 
 All that's left is to push, then it's setup in Github Pages with
 the help of a GitHub workflow.
@@ -44,7 +70,7 @@ the help of a GitHub workflow.
 * =selinux-mode=: Emacs major mode for SELinux :emacs:linux:security:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-29 Tue 19:44]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 SELinux is notoriously difficult and navigating between policy,
@@ -76,7 +102,7 @@ Repository is [[https://github.com/sdobrau/selinux-mode/][here]].
 * =emacs-theme-everywhere=: opinionated Wayland program themer        :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-28 Mon 21:00]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 Themes Wayland programs according to the current Emacs theme.
@@ -96,7 +122,7 @@ Find it [[https://github.com/sdobrau/emacs-theme-everywhere][here]].
 * Emacs Consult and project support for =ugrep=                       :emacs:
 :PROPERTIES:
 :CREATED_DATE: [2026-12-28 Mon 17:11]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 The =Consult= Emacs package uses =ripgrep= by default so I made a
@@ -331,7 +357,7 @@ this post encourages more people to use Go for solving problems.
 :PROPERTIES:
 :SLUG: chrome-extension-phone-flags
 :CREATED_DATE: [2026-05-29 Fri 20:18]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 #+caption: Country flags
@@ -392,7 +418,7 @@ The repo can be found [[https://github.com/sdobrau/emacs-anki][here]].
 :PROPERTIES:
 :SLUG: emacs-in-docker-building-an-emacs-image-on-push
 :CREATED_DATE: [2026-06-01 Mon 22:53]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 #+caption: Emacs Docker
@@ -565,7 +591,7 @@ Dockerfile and Docker security best practices.
 :PROPERTIES:
 :SLUG: gentoo-ansible-playbook
 :CREATED_DATE: [2026-05-11 Mon 16:54]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 #+caption: Gentoo Ansible
@@ -620,7 +646,7 @@ definitely deserves its name of standard in configuration management.
 :PROPERTIES:
 :SLUG: goc-git-cloner-in-go
 :CREATED_DATE: [2026-05-12 Tue 19:59]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 #+caption: Go concurrency
@@ -713,7 +739,7 @@ See these posts for more information:
 :PROPERTIES:
 :SLUG: terraform-aws-ha
 :CREATED_DATE: [2026-05-11 Mon 17:23]
-:LAST_MODIFIED_DATE: [2026-12-29 Tue 20:09]
+:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:51]
 :END:
 
 #+caption: Terraform + AWS

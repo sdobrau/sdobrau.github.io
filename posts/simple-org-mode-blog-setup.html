@@ -43,12 +43,28 @@
             <div class="post-meta">
               <time class="post-date" datetime="2026-12-29"><span class="date-dired">2026-12-29 19:55</span><span class="date-blog">December 29, 2026</span></time>
               <span class="meta-sep" aria-hidden="true">·</span>
-              <span class="post-updated">updated <time datetime="2026-12-29">December 29, 2026</time></span>
+              <span class="post-updated">updated <time datetime="2026-12-30">December 30, 2026</time></span>
               <span class="post-tags" aria-label="Tags"><span class="tag">#emacs</span></span>
             </div>
             <div class="post-body"><p>Writing blog posts should be effortless to encourage writing.</p>
 <p>So I&#x27;ve made a simple system for writing blog posts using <code>org</code>.</p>
-<p>My posts are all stored in a single <code>org</code> file, with each heading belonging to a post. That post can be tagged same as Org-mode headings.</p></div>
+<p>My posts are all stored in a single <code>org</code> file, with each heading belonging to a post. That post can be tagged same as Org-mode headings.</p>
+<div class="codehilite"><div class="code-lang" aria-hidden="true">org</div><pre tabindex="0"><code><span class="gh">* =selinux-mode=: Emacs major mode for SELinux        </span><span class="ge"> :emacs:linux:security:</span>
+<span class="nd">:PROPERTIES:</span>
+<span class="cs">:CREATED_DATE: [2026-12-29 Tue 19:44]</span>
+<span class="cs">:LAST_MODIFIED_DATE: [2026-12-30 Wed 11:41]</span>
+<span class="nd">:END:</span>
+
+SELinux is notoriously difficult and navigating between policy,
+interface, cil and macro files is cumbersome.
+
+For this I made a major mode which helps mainly in navigation and
+completion, helping make learn SELinux policies easier.
+[...]
+</code></pre></div>
+<p>Once done, on C-x C-s <code>after-save-hook</code> is run which:</p>
+<ol><li>Sets <code>CREATED_DATE</code> on top-level headings that do not have one.</li><li>Sets <code>LAST_MODIFIED_DATE</code> to the current time on headings that already have <code>CREATED_DATE</code>, but only when that post&#x27;s content changed since the last save.</li><li>Rebuilds the site with <code>python3 build.py</code>.</li><li>If the save added a new top-level heading, stages and commits the result as <code>New blog-post: TITLE</code>, where <code>TITLE</code> is the top-level heading with the newest <code>CREATED_DATE</code>. Saves without a new heading rebuild the site but do not commit.</li></ol>
+<p>All that&#x27;s left is to push, then it&#x27;s setup in Github Pages with the help of a GitHub workflow.</p></div>
           </div>
         </article>
       </main>

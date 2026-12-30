@@ -417,7 +417,8 @@ def org_to_html(body: str) -> str:
     blocks: list[str] = []
 
     def stash_block(match: re.Match[str]) -> str:
-        blocks.append(org_code_html(match.group(1).lower(), match.group(2), match.group(3)))
+        code = re.sub(r"(?m)^,(?=\*|#\+)", "", match.group(3))
+        blocks.append(org_code_html(match.group(1).lower(), match.group(2), code))
         return f"\n\n@@ORGBLOCK{len(blocks) - 1}@@\n\n"
 
     text = ORG_BLOCK_RE.sub(stash_block, body)

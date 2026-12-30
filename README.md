@@ -46,10 +46,13 @@ From Emacs, saving `posts.org` automatically:
 
 1. Sets `CREATED_DATE` on top-level headings that do not have one.
 2. Sets `LAST_MODIFIED_DATE` to the current time on headings that already have
-   `CREATED_DATE`.
+   `CREATED_DATE`, but only when that post's content changed since the last
+   save.
 3. Rebuilds the site with `python3 build.py`.
-4. Stages and commits the result as `New blog-post: TITLE`, where `TITLE` is the
-   top-level heading with the newest `CREATED_DATE`.
+4. If the save added a new top-level heading, stages and commits the result as
+   `New blog-post: TITLE`, where `TITLE` is the top-level heading with the
+   newest `CREATED_DATE`. Saves without a new heading rebuild the site but do
+   not commit.
 
 Build output goes to the `*myblog-build*` buffer and Git output to
 `*myblog-git*`; failures display the relevant buffer. The Emacs hook lives in
